@@ -74,4 +74,9 @@ Item {
     y: pov.visible ? pov.height + 3 : 0
     source: Qt.resolvedUrl("BonusAtivo.qml")
   }
+
+  // 30/11/2026 (test server): janela do !mybonus (nao desenha nada no minimapa; so vigia o texto do comando)
+  Loader {
+    source: Qt.resolvedUrl("MyBonus.qml")
+  }
 }
