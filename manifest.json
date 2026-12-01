@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.13",
-    "generated":  "2026-11-30T09:40:43-03:00",
+    "version":  "15.30.14",
+    "generated":  "2026-12-01T05:39:31-03:00",
     "count":  10891,
     "files":  [
                   {
@@ -42745,7 +42745,7 @@
                   },
                   {
                       "path":  "bin/client.exe",
-                      "sha256":  "a482996c4c075a1e52e568477afdbec0c71c125fae6bdcbee4af9ef095817133",
+                      "sha256":  "5d4290595ae4e95dba798a8748c61b146e576ec4195eea1d3ccc101146fa0738",
                       "size":  39201744
                   },
                   {
