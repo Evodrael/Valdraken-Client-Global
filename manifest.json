@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.14",
-    "generated":  "2026-12-01T05:39:31-03:00",
+    "version":  "15.30.15",
+    "generated":  "2026-12-01T11:06:33-03:00",
     "count":  10891,
     "files":  [
                   {
@@ -60,7 +60,7 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "ba0ae37811acfb1f6dab8b81fb88bddf985db1ac5d48254d9b7c221021ea2669",
+                      "sha256":  "277cda6c2cc72ae24a8701f65118d8c4d0a027bf5189cea1ba1e780036072f87",
                       "size":  1507416
                   },
                   {
@@ -41694,9 +41694,9 @@
                       "size":  7275
                   },
                   {
-                      "path":  "assets/staticdata-316e80138fe5880698f2fdb1022f87c42c24716648ec1ebdfc2e0af50c8bcd2b.dat",
-                      "sha256":  "316e80138fe5880698f2fdb1022f87c42c24716648ec1ebdfc2e0af50c8bcd2b",
-                      "size":  179943
+                      "path":  "assets/staticdata-1463716ee5f497fb93e87ee2f0e27720ff53ad107b0e9b0bfc835e029696ca7b.dat",
+                      "sha256":  "1463716ee5f497fb93e87ee2f0e27720ff53ad107b0e9b0bfc835e029696ca7b",
+                      "size":  180016
                   },
                   {
                       "path":  "assets/staticmapdata-0967af2eacdd8f2a608e738b9042362676167d6c6455e60d08db7ae16cf7ea53.dat",
