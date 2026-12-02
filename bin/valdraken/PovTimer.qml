@@ -79,4 +79,9 @@ Item {
   Loader {
     source: Qt.resolvedUrl("MyBonus.qml")
   }
+
+  // 02/12/2026 (test server): Estatua do Cartografo em janela (so vigia a ModalWindow da Estatua)
+  Loader {
+    source: Qt.resolvedUrl("Cartografo.qml")
+  }
 }
