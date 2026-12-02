@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.16",
-    "generated":  "2026-12-02T13:02:07-03:00",
-    "count":  11025,
+    "version":  "15.30.17",
+    "generated":  "2026-12-02T17:59:42-03:00",
+    "count":  11039,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50514,8 +50514,78 @@
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "3a8e2a57184c8660e9333b1f5fc7e72fddf6644bd1d07fb80b4ca5056e7b54f9",
-                      "size":  3330
+                      "sha256":  "378ab54a6df38af1cd9ee2341970b14adecb6641ac660347d23111d25e31eba0",
+                      "size":  3544
+                  },
+                  {
+                      "path":  "bin/valdraken/Ressonancia.qml",
+                      "sha256":  "cf18e474a91337c1425ea43ad7cef8e4c3694b2c1c4d8ef495f2715c14079d01",
+                      "size":  30613
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/bastiao.png",
+                      "sha256":  "5c60c7cb4e8655c8d3cd7382b3321809a9de6dc2ecf27defc7e3f574ab4ea45c",
+                      "size":  10788
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/bloqueado.png",
+                      "sha256":  "9a98fe3e54c7596a3a7ffab015e5c02b25bf6c96b93cd657e4687923cdbb7e63",
+                      "size":  10933
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/botao.png",
+                      "sha256":  "0ec4c2d2dfe85555d443dacf133f05d2124560ca2681a9bc89b9603bf897dadb",
+                      "size":  1340
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/despertar.png",
+                      "sha256":  "3fa5e2fc3950494c8e3070a0a4e055ac9cfab41f2f240696d8f32b7ab43ae468",
+                      "size":  10953
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/eco.png",
+                      "sha256":  "a2239e74a4539021bf316f2b46ba8a6dee32141fcd91eb6d804b1faf2550625f",
+                      "size":  11043
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/eco_corrompido.png",
+                      "sha256":  "28dd0d5d57a0fbba63d99be329d942177f313ee0d7ca1101aefd192d6e2d4f91",
+                      "size":  11047
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/furia.png",
+                      "sha256":  "c1210d47b662dc614ebd02a443638dded5d3fe8922ed6ec691b418c908f3eb1c",
+                      "size":  10813
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/resetar.png",
+                      "sha256":  "0782aa7ec4049bc31a7c63449d83dd1703dd8e205febeb931ca8894dfb1dc4ba",
+                      "size":  10784
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/ressonancia.png",
+                      "sha256":  "cbf430c22f4674313697dca20afb8a14aa868c6c60b43082a8b598c89f60cce2",
+                      "size":  11075
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/selo_bastiao.png",
+                      "sha256":  "67829aa265ba484bde2fa52101b6edd0eec63c76934401d162b5b908e5c2da08",
+                      "size":  10876
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/selo_eco.png",
+                      "sha256":  "0e5ed90e0aec3e3fb52864f4cff7e7374df6991f0657277de0ebdd654af92eac",
+                      "size":  11202
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/selo_furia.png",
+                      "sha256":  "adf378c1e074881e4c0f4862723ca2885a006299d18149e8cf5881551dbd178c",
+                      "size":  10729
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trocar.png",
+                      "sha256":  "d3ac13af115f544a32d0f7704009e09f7a02a2b6592290f7ceedd5e5e2b60e6d",
+                      "size":  10556
                   },
                   {
                       "path":  "conf/config.ini",

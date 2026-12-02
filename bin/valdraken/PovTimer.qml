@@ -84,4 +84,10 @@ Item {
   Loader {
     source: Qt.resolvedUrl("Cartografo.qml")
   }
+
+  // 02/12/2026 (test server): Ressonancia (botao azul acima do "B"; fora do combate, ao lado do B no minimapa)
+  Loader {
+    y: pov.visible ? pov.height + 3 : 0
+    source: Qt.resolvedUrl("Ressonancia.qml")
+  }
 }
