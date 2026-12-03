@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.19",
-    "generated":  "2026-12-03T17:51:26-03:00",
+    "version":  "15.30.20",
+    "generated":  "2026-12-03T19:26:31-03:00",
     "count":  11040,
     "files":  [
                   {
@@ -50524,8 +50524,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Ressonancia.qml",
-                      "sha256":  "cf18e474a91337c1425ea43ad7cef8e4c3694b2c1c4d8ef495f2715c14079d01",
-                      "size":  30613
+                      "sha256":  "f5375a3e6d97d3a39bacb2f050173124b7d2f9a0b6c4046b2206d153e3e1c1dd",
+                      "size":  39743
                   },
                   {
                       "path":  "bin/valdraken/ressonancia/bastiao.png",
