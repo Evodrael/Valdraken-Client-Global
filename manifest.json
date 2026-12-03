@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.17",
-    "generated":  "2026-12-02T17:59:42-03:00",
-    "count":  11039,
+    "version":  "15.30.18",
+    "generated":  "2026-12-03T11:15:34-03:00",
+    "count":  11040,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -60,8 +60,8 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "3590dc235f7516387b38f7d82d798130a741f01ce9edcce8ebc0a3cc86fcc95b",
-                      "size":  1527150
+                      "sha256":  "248a236de56c7d0de3184c3d1b285d4bb75865de31c5fdf79956276a2c1a2daa",
+                      "size":  1527370
                   },
                   {
                       "path":  "assets/map-9659e863947ccbb026784b5f617c21ed97ab2e1493f7333c74f222f7c115b14c.dat",
@@ -39442,6 +39442,11 @@
                       "path":  "assets/sprites-ebf46b1194461149df040dc7817641f225138a191594ee8633a65528f6e4813f.bmp.lzma",
                       "sha256":  "ebf46b1194461149df040dc7817641f225138a191594ee8633a65528f6e4813f",
                       "size":  6296
+                  },
+                  {
+                      "path":  "assets/sprites-ec15472583fc2b4b50c335abe33bc59e5a583b85a8319e03e66a1b00054bb27c.bmp.lzma",
+                      "sha256":  "c1ef2cf3955c7bcd22076badcfd099484d59f7218750316b5b89350e685e3341",
+                      "size":  4256
                   },
                   {
                       "path":  "assets/sprites-ec161a2a70496fb7da0ef0f79bc596dfff42f4d8ecc396540103e35452477dd7.bmp.lzma",

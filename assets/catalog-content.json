@@ -59878,5 +59878,13 @@
     "firstspriteid": 416593,
     "lastspriteid": 416642,
     "area": 0
+  },
+  {
+    "type": "sprite",
+    "file": "sprites-ec15472583fc2b4b50c335abe33bc59e5a583b85a8319e03e66a1b00054bb27c.bmp.lzma",
+    "spritetype": 0,
+    "firstspriteid": 416643,
+    "lastspriteid": 416650,
+    "area": 0
   }
 ]
