@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.20",
-    "generated":  "2026-12-03T19:26:31-03:00",
-    "count":  11040,
+    "version":  "15.30.21",
+    "generated":  "2026-12-04T06:54:41-03:00",
+    "count":  11043,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50513,14 +50513,29 @@
                       "size":  56825
                   },
                   {
+                      "path":  "bin/valdraken/Craft.qml",
+                      "sha256":  "faaffa582fac560d8629744b13da9a61bfd28d84980f7ab7f898b5b828ba739d",
+                      "size":  35241
+                  },
+                  {
+                      "path":  "bin/valdraken/craft/botao.png",
+                      "sha256":  "0433231cf91cba7c270e7c252a5c84e166bbad2d674f8c581d2ed1e2763c18db",
+                      "size":  1280
+                  },
+                  {
+                      "path":  "bin/valdraken/craft/estrela.png",
+                      "sha256":  "df67b28835b25c7d092bc941f93b1459060e3bc9be6affc7808743dacd72294a",
+                      "size":  183
+                  },
+                  {
                       "path":  "bin/valdraken/MyBonus.qml",
                       "sha256":  "d1ea6972446250cf3dbf9a8478e92424f2adb02d9633071c6b6a9840df418871",
                       "size":  15149
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "378ab54a6df38af1cd9ee2341970b14adecb6641ac660347d23111d25e31eba0",
-                      "size":  3544
+                      "sha256":  "d5eb6f2b42b2d352793e87c929c26e6895b337a1dbe4e9fc0f0ef9af5ac3624a",
+                      "size":  3759
                   },
                   {
                       "path":  "bin/valdraken/Ressonancia.qml",

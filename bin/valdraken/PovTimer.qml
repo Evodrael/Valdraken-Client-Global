@@ -90,4 +90,10 @@ Item {
     y: pov.visible ? pov.height + 3 : 0
     source: Qt.resolvedUrl("Ressonancia.qml")
   }
+
+  // 03/12/2026 (test server): Craft das forjas em janela (bigorna azul abaixo do "B"; vigia a ModalWindow das forjas)
+  Loader {
+    y: pov.visible ? pov.height + 3 : 0
+    source: Qt.resolvedUrl("Craft.qml")
+  }
 }
