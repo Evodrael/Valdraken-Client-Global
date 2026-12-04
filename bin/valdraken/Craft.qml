@@ -39,7 +39,7 @@ Item {
   readonly property var titulosPadrao: ["Craft Tracker", "Forja do Sorcerer", "Forja do Druid", "Forja do Knight",
     "Forja do Paladin", "Forja do Monk", "Forja Shadow Ascension", "Forja Grand Sanguine", "Forja de Armas Valkir",
     "Forja Drogon Legs", "Forja Meraxes Armor", "Forja Rhaegal Helmet", "Forja Syrax Backpack", "Forja Vaghar Relic",
-    "Forja Viserion Boots", "Forja das Dolls", "Tutorial Craft"]
+    "Forja Viserion Boots", "Forja das Dolls", "Tutorial Craft", "Forja da Irmã Lysandra"]
 
   onVisibleChanged: if (!visible) { aberto = false; conf = null; histAberto = false }
 
@@ -242,7 +242,9 @@ Item {
   function ehTituloCraft(t) {
     var l = dados && dados.tt ? dados.tt : titulosPadrao;
     for (var i = 0; i < l.length; i++) if (l[i] === t) return true;
-    return false;
+    // 04/12: forja nova antes do primeiro JSON (a Moonsilver da Lysandra ficava na nativa). So a principal
+    // (Select/Exit, conferido em saidaDa) chega aqui com titulo "Forja ..."
+    return String(t || "").indexOf("Forja ") === 0;
   }
 
   // so a janela PRINCIPAL de cada forja (botoes Select/Exit) e a principal do !craft (Selecionar/Sair)
