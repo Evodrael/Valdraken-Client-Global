@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.22",
-    "generated":  "2026-12-04T07:36:57-03:00",
+    "version":  "15.30.23",
+    "generated":  "2026-12-05T12:25:09-03:00",
     "count":  11043,
     "files":  [
                   {
@@ -50514,8 +50514,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Craft.qml",
-                      "sha256":  "4c64c4a6f1704c3686d3fff4e82615ddba2b78a9ce3b3d2ae47f0c2ab17a94b2",
-                      "size":  35487
+                      "sha256":  "156804feaaae5ea4da1a428f34c51f445c02065f152daa2852c9d79c34e1b18e",
+                      "size":  37440
                   },
                   {
                       "path":  "bin/valdraken/craft/botao.png",

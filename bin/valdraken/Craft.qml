@@ -8,7 +8,7 @@ import "qrc:/qt/qml/qmlcomponents/qml/"
 //   leitura: <loginWebService>?craft=<nome> devolve o JSON da tabela valdraken_craft (o mesmo do opcode 252 do OTC):
 //            {v=2, a, tt, f (levels), fs, est, p (pecas do level), ps, r (com k t i), pin, h, gd, res}
 //   escrita: "!craft modulo" | "!craft cat <level>" | "!craft sel <k> <t> <i>" | "!craft forjar <k> <t> <i> <q>" | "!craft seguir <k> <t> <i>" |
-//            "!craft seguir -", pelo chatController.sendKeyword do proprio client (o Chat tem objectName "chat").
+//            "!craft seguir -" | "!craft voc <b>" (fileira de vocacoes, 05/12/2026: vs, vc e r.ov no JSON), pelo chatController.sendKeyword do proprio client (o Chat tem objectName "chat").
 //   alavanca e "!craft": a ModalWindow nativa continua vindo (fallback). Este arquivo reconhece pelo titulo (tt),
 //            le o JSON (gravado logo antes), fecha a nativa pelo botao de saida e abre a janela.
 // Forjar so na forja de onde o jogador usou a alavanca: o servidor confere; aqui o botao so reflete r.aqui.
@@ -435,7 +435,7 @@ Item {
     caption: "Forja - Craft do Personagem"
     source: "qrc:/images/skin/classic/dialog-frame-borderimage.png"
     width: 856 + 2 * marginsToContent
-    height: topMarginToContent + 560 + marginsToContent
+    height: topMarginToContent + 590 + marginsToContent
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
     MouseArea {
@@ -451,12 +451,44 @@ Item {
     Item {
       id: conteudo
       x: painel.marginsToContent; y: painel.topMarginToContent
-      width: 856; height: 560
+      width: 856; height: 590
+
+      // ------------------------------------------------ vocacoes (05/12/2026: craft de outra vocacao liberado)
+      TibiaText { x: 4; y: 5; visible: !!(raiz.dados && raiz.dados.vs && raiz.dados.vs.length); text: "Peças de:"; color: raiz.cinzaEsc; font.bold: true }
+      Row {
+        x: 96; y: 0
+        spacing: 4
+        Repeater {
+          model: raiz.dados && raiz.dados.vs ? raiz.dados.vs : []
+          delegate: Bloco {
+            id: bv
+            required property var modelData
+            readonly property bool atual: Number(modelData.b) === Number(raiz.dados.vc)
+            width: 112; height: 24
+            sel: atual
+            hover: maV.containsMouse
+            TibiaText {
+              anchors.centerIn: parent
+              text: (bv.modelData.n || "") + (bv.modelData.eu ? " (você)" : "")
+              color: bv.atual ? raiz.dourado : raiz.branco; font.bold: true
+            }
+            MouseArea {
+              id: maV; anchors.fill: parent; hoverEnabled: true
+              onClicked: if (!bv.atual) raiz.acao("!craft voc " + bv.modelData.b)
+            }
+            Dica {
+              r: raiz; alvo: bv; ativo: maV.containsMouse
+              text: bv.modelData.eu ? "As peças da sua vocação."
+                : "Ver e forjar as peças de " + (bv.modelData.n || "") + ".\nSó essa vocação equipa: serve para outro char, para presente ou para o Market.\nPeça de forja de vocação forja em qualquer forja de vocação."
+            }
+          }
+        }
+      }
 
       // ------------------------------------------------ levels (pedido do Felipe 03/12: por level, icone = armadura do level)
       TibiaFrame2PixelUpFilledWithCaption {
         id: secNiveis
-        x: 0; y: 0; width: 196; height: 524
+        x: 0; y: 30; width: 196; height: 524
         caption: "Levels"
         source: "qrc:/images/2pixel-up-frame-borderimage.png"
         Flickable {
@@ -528,7 +560,7 @@ Item {
       // ------------------------------------------------ pecas do level (grade; o nome quebra em 2 linhas)
       TibiaFrame2PixelUpFilledWithCaption {
         id: secPecas
-        x: 202; y: 0; width: 654; height: 218
+        x: 202; y: 30; width: 654; height: 218
         caption: "Peças  -  " + raiz.nomeCat().toUpperCase()
         source: "qrc:/images/2pixel-up-frame-borderimage.png"
         Flickable {
@@ -587,7 +619,7 @@ Item {
       // ------------------------------------------------ receita / custo
       TibiaFrame2PixelUpFilledWithCaption {
         id: secCusto
-        x: 202; y: 224; width: 654; height: 300
+        x: 202; y: 254; width: 654; height: 300
         caption: (raiz.r() ? String(raiz.r().n || "").toUpperCase() : "") + "  -  CUSTO"
         source: "qrc:/images/2pixel-up-frame-borderimage.png"
         TibiaText {
@@ -597,7 +629,7 @@ Item {
           color: raiz.dourado; font.bold: true; font.pixelSize: 13
         }
         TibiaText { id: tTx; x: 12; anchors.top: tDe.bottom; anchors.topMargin: 3; width: parent.width - 24; elide: Text.ElideRight; text: raiz.r() ? (raiz.r().tx || "") : ""; color: raiz.cinzaEsc }
-        TibiaText { id: tAv; x: 12; anchors.top: tTx.bottom; anchors.topMargin: 2; width: parent.width - 24; elide: Text.ElideRight; text: raiz.r() && raiz.r().av ? raiz.r().av : ""; color: "#ff8a6a" }
+        TibiaText { id: tAv; x: 12; anchors.top: tTx.bottom; anchors.topMargin: 2; width: parent.width - 24; elide: Text.ElideRight; text: raiz.r() ? ((raiz.r().ov ? raiz.r().ov + (raiz.r().av ? "  " : "") : "") + (raiz.r().av || "")) : ""; color: raiz.r() && raiz.r().ov ? "#c86bd8" : "#ff8a6a" }
         Flickable {
           id: flCusto
           x: 10; anchors.top: tAv.bottom; anchors.topMargin: 6
@@ -690,23 +722,23 @@ Item {
 
       // ------------------------------------------------ rodape
       TibiaText {
-        x: 4; y: 538; width: 560; elide: Text.ElideRight
+        x: 4; y: 568; width: 560; elide: Text.ElideRight
         text: raiz.textoRodape()
         color: !raiz.dados ? raiz.cinzaEsc : (raiz.dados.pin ? (Number(raiz.dados.pin.fl) === 0 ? raiz.verde : raiz.dourado) : (raiz.dados.est ? raiz.verde : raiz.cinzaEsc))
       }
       TibiaButton {
         id: bHist
-        x: 856 - 64 - 8 - 120 - 6 - 90; y: 532; width: 90; height: 24
+        x: 856 - 64 - 8 - 120 - 6 - 90; y: 562; width: 90; height: 24
         text: "Histórico"
         onClicked: raiz.histAberto = !raiz.histAberto
       }
       Bloco {
-        x: 856 - 64 - 8 - 120; y: 532; width: 120; height: 24
+        x: 856 - 64 - 8 - 120; y: 562; width: 120; height: 24
         ScalableObjectDisplay { x: -4; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; showBackground: false; scaleFactor: 1; animated: false; typeid: 3031 }
         TibiaText { anchors.centerIn: parent; anchors.horizontalCenterOffset: 12; text: raiz.dados ? (raiz.dados.gd || "0") : ""; color: raiz.dourado; font.bold: true }
       }
       TibiaButton {
-        x: 856 - 64; y: 532; width: 64; height: 24
+        x: 856 - 64; y: 562; width: 64; height: 24
         text: "Fechar"
         onClicked: { raiz.aberto = false; raiz.conf = null; raiz.histAberto = false }
       }
@@ -727,8 +759,8 @@ Item {
     y: painel.y + (painel.height - height) / 2
     focus: visible
     onVisibleChanged: if (visible) forceActiveFocus()
-    // com aviso de nivel, Enter = Cancelar (confirmar exige clicar em Forjar de proposito)
-    Keys.onReturnPressed: (e) => { e.accepted = true; if (raiz.r() && raiz.r().av) raiz.conf = null; else raiz.confirmarForja() }
+    // com aviso de nivel ou peca de outra vocacao, Enter = Cancelar (confirmar exige clicar em Forjar de proposito)
+    Keys.onReturnPressed: (e) => { e.accepted = true; if (raiz.r() && (raiz.r().av || raiz.r().ov)) raiz.conf = null; else raiz.confirmarForja() }
     Keys.onEscapePressed: (e) => { e.accepted = true; raiz.conf = null }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
     Column {
@@ -755,6 +787,12 @@ Item {
             }
           }
         }
+      }
+      TibiaText {
+        visible: !!(raiz.r() && raiz.r().ov)
+        width: parent.width; wrapMode: Text.WordWrap
+        text: raiz.r() && raiz.r().ov ? "Atenção: " + raiz.r().ov : ""
+        color: "#c86bd8"
       }
       TibiaText {
         visible: !!(raiz.r() && raiz.r().av)
