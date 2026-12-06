@@ -96,4 +96,9 @@ Item {
     y: pov.visible ? pov.height + 3 : 0
     source: Qt.resolvedUrl("Craft.qml")
   }
+
+  // 06/12/2026 (test server): Bigorna do Selo (fim da Rime) em janela; vigia a ModalWindow "Bigorna do Selo"
+  Loader {
+    source: Qt.resolvedUrl("Bigorna.qml")
+  }
 }

@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.23",
-    "generated":  "2026-12-05T12:25:09-03:00",
-    "count":  11043,
+    "version":  "15.30.24",
+    "generated":  "2026-12-06T08:07:20-03:00",
+    "count":  11044,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50503,6 +50503,11 @@
                       "size":  10831
                   },
                   {
+                      "path":  "bin/valdraken/Bigorna.qml",
+                      "sha256":  "e5414f60df9f888009391153bc1096630ae6e261e78d77323cbac5708e25f38a",
+                      "size":  26066
+                  },
+                  {
                       "path":  "bin/valdraken/BonusAtivo.qml",
                       "sha256":  "4e3be193908e37e825f68e2678aa72fd3c1941e751f3e6493333327896dc916b",
                       "size":  14658
@@ -50534,8 +50539,8 @@
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "d5eb6f2b42b2d352793e87c929c26e6895b337a1dbe4e9fc0f0ef9af5ac3624a",
-                      "size":  3759
+                      "sha256":  "313fd35765fb85019217a39478863ebe5284f780f0f16f2e41d596015a95ccd6",
+                      "size":  3927
                   },
                   {
                       "path":  "bin/valdraken/Ressonancia.qml",
