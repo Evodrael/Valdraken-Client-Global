@@ -101,4 +101,9 @@ Item {
   Loader {
     source: Qt.resolvedUrl("Bigorna.qml")
   }
+
+  // 06/12/2026 (test server): Raids em janela; vigia as ModalWindows "Teleporte de Raid" e as das estatuas das raids
+  Loader {
+    source: Qt.resolvedUrl("Raids.qml")
+  }
 }

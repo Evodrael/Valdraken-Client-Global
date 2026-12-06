@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.24",
-    "generated":  "2026-12-06T08:07:20-03:00",
-    "count":  11044,
+    "version":  "15.30.25",
+    "generated":  "2026-12-06T12:14:24-03:00",
+    "count":  11045,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50539,8 +50539,13 @@
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "313fd35765fb85019217a39478863ebe5284f780f0f16f2e41d596015a95ccd6",
-                      "size":  3927
+                      "sha256":  "c8ada9eccceb77b5702bd87d731338a9f7aa53e80c3598b365342200bb1fee31",
+                      "size":  4101
+                  },
+                  {
+                      "path":  "bin/valdraken/Raids.qml",
+                      "sha256":  "4c615eddd3057e0fba595baebfdc532243acf254774f6d822ee4ff8d6a9665e0",
+                      "size":  20511
                   },
                   {
                       "path":  "bin/valdraken/Ressonancia.qml",
