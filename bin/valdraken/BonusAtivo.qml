@@ -1,15 +1,19 @@
 import QtQuick
 import "qrc:/qt/qml/qmlcomponents/qml/"
 
-// Bonus ativo de outfit e montaria no client Global (26/11/2026, test server).
+// Bonus ativo de outfit, montaria e mochila no client Global (26/11/2026; vaga de mochila e reforma visual em 08/12/2026).
 // Carregado pelo PovTimer.qml (que o Loader do MinimapPanel.qml patcheado carrega de <bin>/valdraken/): um botao "B"
 // abre o painel. O botao procura o "E" (modo expert) do painel de combate e se muda para o lado dele, acima do PvP;
 // enquanto nao acha (ou com o painel de combate minimizado, que esconde o E) fica no canto do minimapa.
 // O servidor e quem decide (data-otservbr-global/scripts/custom/bonus_ativo.lua):
-//   leitura: <loginWebService>?bonusativo=<nome> devolve o JSON da tabela valdraken_bonus_ativo (o mesmo do opcode do OTC)
-//   escrita: o comando "!bonus o<lookType>" / "!bonus m<clientid>" vai ao servidor pelo chatController.sendKeyword do
-//            proprio client (o Chat tem objectName "chat"); sem ele, o comando fica escrito para o jogador mandar.
+//   leitura: <loginWebService>?bonusativo=<nome> devolve o JSON da tabela valdraken_bonus_ativo (o mesmo do opcode do OTC):
+//            o/m/b = listas {k, n, t, l, h} (l = lookType / clientid / itemid; h = possui / esta com o char),
+//            ao/am/ab = escolhidos (-1 nunca escolheu, 0 nenhum), eo/em/eb = os que valem agora, tr = montaria
+//            travada pela outfit, wo/wm/wb = espera em s, esp = espera entre trocas
+//   escrita: o comando "!bonus o<lookType>" / "m<clientid>" / "b<itemid>" vai ao servidor pelo chatController.sendKeyword
+//            do proprio client (o Chat tem objectName "chat"); sem ele, o comando fica escrito para o jogador mandar.
 //   "!bonus ver" so regrava a tabela (a lista pode ter mudado desde o login).
+// Servidor velho (JSON sem "b"): a coluna de mochila fica vazia, o resto funciona.
 Item {
   id: raiz
   width: 18; height: 18
@@ -20,11 +24,13 @@ Item {
   property var chatCtl: null
   property bool aberto: false
   property string aviso: ""
-  property real liberaO: 0
-  property real liberaM: 0
+  property var libera: ({ o: 0, m: 0, b: 0 })
   property real agora: Date.now() / 1000
   readonly property color dourado: "#f2d38a"
   readonly property color cinza: "#c0c0c0"
+  readonly property color descricao: "#a8a8a8"
+  readonly property color verde: "#8fd16a"
+  readonly property color laranja: "#ff9c6b"
 
   // O painel fica pendurado no contentItem da janela: sem isto ele continuava aberto por cima da tela de login
   // quando a conexao caia (a tela de jogo so e escondida, nao destruida).
@@ -79,7 +85,7 @@ Item {
     x: raiz.noCombate ? raiz.posicao(raiz.alvo, raiz.casa).x + raiz.alvo.width + 2 : 0
     y: raiz.noCombate ? raiz.posicao(raiz.alvo, raiz.casa).y : 0
     text: "B"
-    tooltipText: "Bônus ativo de outfit e montaria"
+    tooltipText: "Bônus ativo de outfit, montaria e mochila"
     checkable: true
     useButtonShouldBeChecked: true
     buttonShouldBeChecked: raiz.aberto
@@ -123,8 +129,7 @@ Item {
         var d = JSON.parse(x.responseText);
         if (!d || !d.o) { raiz.aviso = "Ainda sem dados: entre no jogo de novo."; return; }
         var t = Date.now() / 1000;
-        raiz.liberaO = t + (d.wo || 0);
-        raiz.liberaM = t + (d.wm || 0);
+        raiz.libera = { o: t + (d.wo || 0), m: t + (d.wm || 0), b: t + (d.wb || 0) };
         raiz.dados = d;
       } catch (e) {
         raiz.aviso = "Resposta inválida do servidor.";
@@ -153,11 +158,6 @@ Item {
     recarga.restart();
   }
 
-  function escolhido(tipo) {
-    if (!dados) return -1;
-    return tipo === "o" ? dados.ao : dados.am;
-  }
-
   Timer { id: recarga; interval: 900; onTriggered: raiz.carregar() }
   Timer {
     interval: 1000; repeat: true; running: raiz.aberto
@@ -177,45 +177,126 @@ Item {
     x.send();
   }
 
+  // ---------------------------------------------------------------- dados por vaga ("o", "m", "b")
+  readonly property var vagas: ({
+    o: { nome: "Outfit", nenhuma: "Nenhuma outfit", esc: "ao", vale: "eo" },
+    m: { nome: "Montaria", nenhuma: "Nenhuma montaria", esc: "am", vale: "em" },
+    b: { nome: "Mochila", nenhuma: "Nenhuma mochila", esc: "ab", vale: "eb" }
+  })
+
+  function escolhido(tipo) {
+    if (!dados) return -1;
+    var v = dados[vagas[tipo].esc];
+    return v === undefined ? -1 : v;
+  }
+
+  function valeAgora(tipo) {
+    if (!dados) return 0;
+    return dados[vagas[tipo].vale] || 0;
+  }
+
+  function achar(tipo, l) {
+    var src = dados ? dados[tipo] : null;
+    if (!src) return null;
+    for (var i = 0; i < src.length; i++) if (src[i].l === l) return src[i];
+    return null;
+  }
+
   // quem possui vem primeiro; no fim a opcao "nenhuma"
   function lista(tipo) {
-    if (!dados) return [];
-    var src = tipo === "o" ? dados.o : dados.m, r = [];
+    if (!dados || !dados[tipo]) return [];
+    var src = dados[tipo], r = [];
     for (var i = 0; i < src.length; i++) if (src[i].h === 1) r.push(src[i]);
     for (var j = 0; j < src.length; j++) if (src[j].h !== 1) r.push(src[j]);
-    r.push({ k: "", n: tipo === "o" ? "Nenhuma outfit" : "Nenhuma montaria", t: "Deixa a vaga sem bônus.", l: 0, h: 1 });
+    r.push({ k: "", n: vagas[tipo].nenhuma, t: "Deixa a vaga sem bônus.", l: 0, h: 1 });
     return r;
   }
 
-  // "29 min" (arredonda para cima) ou "45 s" abaixo de 1 minuto; a espera e de 30 min desde 26/11/2026
+  function espera(tipo) {
+    return Math.max(0, Math.ceil((libera[tipo] || 0) - agora));
+  }
+
+  // "29 min" (arredonda para cima) ou "45 s" abaixo de 1 minuto
   function tempo(s) {
     return s >= 60 ? Math.ceil(s / 60) + " min" : s + " s";
+  }
+
+  // a escolha ativa nao vale agora (montaria travada pela outfit, mochila que nao esta com o char)
+  function semEfeito(tipo, e) {
+    if (!e || e.l === 0 || escolhido(tipo) !== e.l) return false;
+    if (tipo === "m") return dados.tr === 1;
+    if (tipo === "b") return e.h !== 1;
+    return false;
+  }
+
+  // faixa de cima: {n: nome, s: estado, c: cor, l: o que desenhar}
+  function resumoVaga(tipo) {
+    if (!dados) return { n: "", s: "", c: descricao, l: 0 };
+    if (!dados[tipo]) return { n: "Indisponível", s: "o servidor ainda não tem esta vaga", c: descricao, l: 0 };
+    var w = espera(tipo), trocar = w > 0 ? "troca em " + tempo(w) : "pode trocar";
+    var esc = escolhido(tipo), vale = valeAgora(tipo), e;
+    if (esc < 0) {
+      e = achar(tipo, vale);
+      return { n: e ? e.n : "Automática", s: (e ? "automática (vale a usada)" : "nenhuma em uso") + " - " + trocar,
+               c: e ? verde : descricao, l: e ? vale : 0 };
+    }
+    if (esc === 0) return { n: vagas[tipo].nenhuma, s: "sem bônus - " + trocar, c: descricao, l: 0 };
+    e = achar(tipo, esc);
+    if (semEfeito(tipo, e))
+      return { n: e.n, s: tipo === "m" ? "sem efeito: outfit sem montaria" : "sem efeito: não está com você",
+               c: laranja, l: esc };
+    return { n: e ? e.n : "?", s: "vale agora - " + trocar, c: verde, l: esc };
   }
 
   function rodape() {
     if (!dados) return aviso.length ? aviso : "Carregando...";
     var p = [];
     if (aviso.length) p.push(aviso);
-    if (dados.ao < 0) p.push("Outfit: automática (vale a que estiver vestindo, até você escolher).");
-    if (dados.am < 0) p.push("Montaria: automática (vale a que estiver montada, até você escolher).");
-    if (dados.tr === 1) p.push("A outfit do bônus não permite montaria: a vaga de montaria fica sem efeito.");
-    var wo = Math.ceil(liberaO - agora), wm = Math.ceil(liberaM - agora);
-    if (wo > 0) p.push("Outfit: pode trocar em " + tempo(wo) + ".");
-    if (wm > 0) p.push("Montaria: pode trocar em " + tempo(wm) + ".");
-    // a regra aparece sempre que alguma vaga pode ser trocada: com 30 min de trava, o jogador precisa saber antes
-    if (wo <= 0 || wm <= 0) p.push("Cada vaga pode ser trocada a cada " + tempo(dados.esp || 1800) + ".");
+    p.push("Cada vaga dá o bônus de 1 escolha, com qualquer visual. Bônus iguais em vagas diferentes somam (ex.: Dragon Knight + Gloomwurm).");
+    p.push("A mochila precisa estar com você (equipada ou dentro da mochila; no depot não vale). Absorção e imbuement continuam só com ela equipada.");
+    p.push("Cada vaga pode ser trocada a cada " + tempo(dados.esp || 1800) + ". Os bônus por possuir outfits e montarias continuam todos ativos.");
     return p.join("\n");
   }
 
+  // ---------------------------------------------------------------- figura: outfit/montaria pelo look, mochila pelo item
+  component Figura: Item {
+    property string tipo: "o"
+    property int l: 0
+    width: 44; height: 44
+    OutfitAppearanceInstanceRenderer {
+      anchors.fill: parent
+      visible: parent.tipo !== "b" && parent.l > 0
+      outfitId: visible ? parent.l : 0
+      showNoOutfitImage: false
+      shrinkToFit: true
+      headColor: "#ffffff"; torsoColor: "#ffffff"; legsColor: "#ffffff"; detailColor: "#ffffff"
+    }
+    ScalableObjectDisplay {
+      anchors.centerIn: parent
+      width: 32; height: 32
+      visible: parent.tipo === "b" && parent.l > 0
+      showBackground: false; scaleFactor: 1; animated: true
+      typeid: visible ? parent.l : 0
+    }
+  }
+
+  // bloco escuro do padrao (fundo #00000070 + moldura 2pixel discreta)
+  component Bloco: Item {
+    property color borda: "#30ffffff"
+    property color fundo: "#70000000"
+    Rectangle { anchors.fill: parent; anchors.margins: 1; color: parent.fundo }
+    Rectangle { anchors.fill: parent; color: "transparent"; border.color: parent.borda; border.width: 1 }
+  }
+
   // ---------------------------------------------------------------- painel no mesmo arranjo da janela do OTC
-  // (mods/game_bonusativo/bonusativo.otui): moldura de dialogo, duas caixas com titulo, linhas com a previa da
-  // outfit/montaria, rodape, separador e "Fechar". Fica sobre a janela inteira, fora do recorte do minimapa.
   property bool movido: false   // o jogador arrastou o painel: para de recentralizar
   function centralizar() {
     if (!painel.parent || movido) return;
     painel.x = Math.max(0, Math.round((painel.parent.width - painel.width) / 2));
     painel.y = Math.max(0, Math.round((painel.parent.height - painel.height) / 2));
   }
+
+  readonly property int larguraColuna: 300
 
   TibiaDialogFrameWithCaption {
     id: painel
@@ -224,10 +305,10 @@ Item {
     onVisibleChanged: if (visible) { raiz.movido = false; raiz.centralizar() }
     onHeightChanged: raiz.centralizar()
     z: 10000
-    caption: "Bônus de outfit e montaria"
+    caption: "Bônus ativo"
     // os componentes da Cipsoft usam "/images/...": instanciados daqui, o Qt resolveria a partir deste arquivo
     source: "qrc:/images/skin/classic/dialog-frame-borderimage.png"
-    width: 720
+    width: raiz.larguraColuna * 3 + 24 + marginsToContent * 2
     height: fechar.y + fechar.height + marginsToContent
 
     // nada atravessa o painel para o mapa
@@ -249,26 +330,68 @@ Item {
       anchors { left: parent.left; right: parent.right; top: parent.top }
       anchors.leftMargin: painel.marginsToContent; anchors.rightMargin: painel.marginsToContent
       anchors.topMargin: painel.topMarginToContent
+      horizontalAlignment: Text.AlignHCenter
       wrapMode: Text.WordWrap
       elide: Text.ElideNone
       color: raiz.cinza
-      text: "Escolha 1 outfit e 1 montaria: o bônus delas vale com qualquer visual, mesmo usando outra outfit ou outra montaria. "
-        + "Os bônus de experiência e atributos por possuir outfits e montarias continuam todos ativos."
+      text: "Escolha 1 outfit, 1 montaria e 1 mochila: o bônus de cada uma vale com qualquer visual."
+    }
+
+    // faixa: o que cada vaga da agora
+    Row {
+      id: faixa
+      anchors { left: intro.left; top: intro.bottom; topMargin: 8 }
+      spacing: 12
+      Repeater {
+        model: ["o", "m", "b"]
+        delegate: Bloco {
+          id: vaga
+          required property string modelData
+          readonly property var r: raiz.resumoVaga(modelData)
+          width: raiz.larguraColuna; height: 66
+          borda: r.c === raiz.verde && raiz.escolhido(modelData) > 0 ? "#908fd16a" : (r.c === raiz.laranja ? "#90ff9c6b" : "#30ffffff")
+          TibiaText {
+            id: rotulo
+            anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 4 }
+            horizontalAlignment: Text.AlignHCenter
+            text: raiz.vagas[vaga.modelData].nome
+            color: raiz.espera(vaga.modelData) > 0 ? raiz.descricao : raiz.verde
+          }
+          Figura {
+            x: 6; anchors { bottom: parent.bottom; bottomMargin: 3 }
+            width: 40; height: 40
+            tipo: vaga.modelData; l: vaga.r.l
+          }
+          TibiaText {
+            id: nomeVaga
+            anchors { left: parent.left; right: parent.right; top: rotulo.bottom; leftMargin: 52; rightMargin: 6; topMargin: 5 }
+            text: vaga.r.n
+            color: raiz.dourado
+            elide: Text.ElideRight
+          }
+          TibiaText {
+            anchors { left: nomeVaga.left; right: nomeVaga.right; top: nomeVaga.bottom; topMargin: 3 }
+            text: vaga.r.s
+            color: vaga.r.c
+            elide: Text.ElideRight
+          }
+        }
+      }
     }
 
     Row {
       id: colunas
-      anchors { left: intro.left; right: intro.right; top: intro.bottom; topMargin: 8 }
+      anchors { left: intro.left; top: faixa.bottom; topMargin: 8 }
       spacing: 12
-      readonly property int linhas: Math.max(raiz.lista("o").length, raiz.lista("m").length)
+      readonly property int linhas: Math.max(raiz.lista("o").length, raiz.lista("m").length, raiz.lista("b").length)
       Repeater {
-        model: ["o", "m"]
+        model: ["o", "m", "b"]
         delegate: TibiaFrame2PixelUpFilledWithCaption {
           id: caixa
           required property string modelData
-          width: (colunas.width - colunas.spacing) / 2
-          height: captionHeight + 4 + colunas.linhas * 53 + 2
-          caption: modelData === "o" ? "Outfit" : "Montaria"
+          width: raiz.larguraColuna
+          height: captionHeight + 4 + colunas.linhas * 59 + 2
+          caption: raiz.vagas[modelData].nome
           source: "qrc:/images/2pixel-up-frame-borderimage.png"
 
           Column {
@@ -277,57 +400,54 @@ Item {
             spacing: 3
             Repeater {
               model: raiz.lista(caixa.modelData)
-              delegate: Item {
+              delegate: Bloco {
                 id: linha
                 required property var modelData
                 readonly property var e: modelData
                 readonly property string tipo: caixa.modelData
                 readonly property bool tem: e.h === 1
                 readonly property bool ativa: raiz.escolhido(tipo) === e.l
-                readonly property bool semEfeito: ativa && tipo === "m" && e.l !== 0 && raiz.dados && raiz.dados.tr === 1
+                readonly property bool sem: raiz.semEfeito(tipo, e)
                 width: parent.width
-                height: 50
-
-                TibiaFrame2PixelUpFilled { anchors.fill: parent; opacity: 0.45; source: "qrc:/images/2pixel-up-frame-borderimage.png" }
-                Rectangle {
-                  anchors.fill: parent; anchors.margins: 2
-                  visible: linha.ativa
-                  color: linha.semEfeito ? "#a04a2a14" : "#a02a4a1e"
-                }
+                height: 56
+                borda: ativa ? (sem ? "#90ff9c6b" : "#b08fd16a") : "#30ffffff"
+                fundo: ativa ? (sem ? "#903a1c0c" : "#901c3a10") : "#70000000"
 
                 Item {
                   anchors.fill: parent
                   opacity: linha.tem ? 1 : 0.5
 
-                  OutfitAppearanceInstanceRenderer {
+                  Figura {
                     id: previa
-                    x: 1; width: 44; height: 44
-                    anchors.verticalCenter: parent.verticalCenter
-                    outfitId: linha.e.l || 0
-                    showNoOutfitImage: false
-                    shrinkToFit: true
-                    headColor: "#ffffff"; torsoColor: "#ffffff"; legsColor: "#ffffff"; detailColor: "#ffffff"
+                    x: 2; anchors.verticalCenter: parent.verticalCenter
+                    tipo: linha.tipo; l: linha.e.l || 0
                   }
                   TibiaText {
                     id: titulo
-                    anchors { left: previa.right; right: acao.left; top: parent.top; leftMargin: 6; rightMargin: 4; topMargin: 4 }
+                    anchors { left: parent.left; right: acao.left; top: parent.top; leftMargin: linha.e.l ? 50 : 8; rightMargin: 4; topMargin: 4 }
                     text: linha.e.n || ""
                     color: raiz.dourado
+                    elide: Text.ElideRight
                   }
                   TibiaText {
                     anchors { left: titulo.left; right: titulo.right; top: titulo.bottom; topMargin: 1 }
-                    height: 28
+                    height: 34
                     text: linha.e.t || ""
-                    color: raiz.cinza
+                    color: raiz.descricao
                     wrapMode: Text.WordWrap
-                    maximumLineCount: 2
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
                   }
                   TibiaButton {
                     id: acao
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 5 }
-                    width: 72; height: 20
+                    width: 70; height: 20
                     enabled: linha.tem && !linha.ativa
-                    text: linha.ativa ? (linha.semEfeito ? "Sem efeito" : "Ativa") : (linha.tem ? "Ativar" : "Não tem")
+                    text: linha.ativa ? (linha.sem ? "Sem efeito" : "Ativa")
+                        : (linha.tem ? "Ativar" : (linha.tipo === "b" ? "Não está" : "Não tem"))
+                    tooltipText: !linha.tem ? (linha.tipo === "b" ? "Carregue esta mochila (equipada ou dentro da mochila) para ativar."
+                                                                   : "Você ainda não possui esta " + (linha.tipo === "o" ? "outfit." : "montaria."))
+                               : (raiz.espera(linha.tipo) > 0 && !linha.ativa ? "Pode trocar em " + raiz.tempo(raiz.espera(linha.tipo)) + "." : "")
                     onClicked: raiz.ativar(linha.tipo, linha.e.l)
                   }
                 }
@@ -341,6 +461,7 @@ Item {
     TibiaText {
       id: rodapeTexto
       anchors { left: intro.left; right: intro.right; top: colunas.bottom; topMargin: 6 }
+      horizontalAlignment: Text.AlignHCenter
       wrapMode: Text.WordWrap
       elide: Text.ElideNone
       color: "#9a9a9a"

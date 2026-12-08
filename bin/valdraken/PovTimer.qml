@@ -111,4 +111,9 @@ Item {
   Loader {
     source: Qt.resolvedUrl("Legendary.qml")
   }
+
+  // 08/12/2026 (test server): Pergaminhos de imbuement (!imbue) em janela; vigia a ModalWindow "Pergaminhos de Imbuement"
+  Loader {
+    source: Qt.resolvedUrl("Imbue.qml")
+  }
 }
