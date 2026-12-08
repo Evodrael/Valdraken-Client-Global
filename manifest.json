@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.27",
-    "generated":  "2026-12-07T07:22:16-03:00",
-    "count":  11046,
+    "version":  "15.30.28",
+    "generated":  "2026-12-08T00:35:30-03:00",
+    "count":  11066,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -60,7 +60,7 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "5b673d00646f21411699416f59412ab0c1d7719f2ba8239f533c633583d34a83",
+                      "sha256":  "977b158fdd7906bc2a5251c9046321d417e12f7366b4a2dc2b112ef59fffe748",
                       "size":  1527548
                   },
                   {
@@ -1097,6 +1097,11 @@
                       "path":  "assets/minimap-64-1060-1000-07-2293de82d0a2c9d803a44cb4fb6091b599d9fa84262d39790eca9b675575a0fe.bmp.lzma",
                       "sha256":  "316b45d0c429e28ad480a74835dd77bd5bfcd3e74a4806ac9aba02767ac7da6e",
                       "size":  7123
+                  },
+                  {
+                      "path":  "assets/proficiencies-52470fddd6b6e1ef0b53592bd4e9302b8642375313ddd4fd6e718dd0b9d7d169.json",
+                      "sha256":  "52470fddd6b6e1ef0b53592bd4e9302b8642375313ddd4fd6e718dd0b9d7d169",
+                      "size":  205135
                   },
                   {
                       "path":  "assets/proficiencies-6ea91060dade21381fc26aca7ac7f9fc9af952c781d5b48a9c05c7c56d417dfe.json",
@@ -50538,14 +50543,109 @@
                       "size":  183
                   },
                   {
+                      "path":  "bin/valdraken/Legendary.qml",
+                      "sha256":  "600f40e8fc97855a88217943039e4a25b095e012f9d16c3290ff58c3982eb114",
+                      "size":  37879
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/button-grey-down.png",
+                      "sha256":  "e08cb650fa8dcdf64570d896592dff321b0f440243ab798043d0007672e990ff",
+                      "size":  5883
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/button-grey-up.png",
+                      "sha256":  "0e2b0f8d9f855e85f425691f89fe6bd0318a425ccccbc5dabed2604c609c944e",
+                      "size":  6100
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/frame.png",
+                      "sha256":  "0c878add747aa4a2599878324262321ed14231a43e4510f39a5c91aa35c3d5a6",
+                      "size":  15255
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/frame-dark.png",
+                      "sha256":  "51c0869e31b10f790d6cff57c2497cc97b97e8922b7f51eb3eba971dc9e8ecc2",
+                      "size":  6984
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/funda.png",
+                      "sha256":  "407815568c4d6649f7a0e6c55ff75c9815d5389db049815fc4684d9a23f9f75e",
+                      "size":  156
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/header.png",
+                      "sha256":  "14d724a3414ccc891b6887f8817bf21c60469176278a658d143867f83e49987a",
+                      "size":  2880
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/icon_3arrows.png",
+                      "sha256":  "583608dfb784572e48f9cea700f29c983dd6d7f41bd170ff1f5f231a37f2b8cd",
+                      "size":  159
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/icon-arrow-rightlarge.png",
+                      "sha256":  "2f6f8e6357bf6186fc59f91d010ae23f600ebac8076b026bf4b5fe881a88d002",
+                      "size":  776
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/icon-fusion.png",
+                      "sha256":  "5930400aa0b401a53633be36068c6b5f46331962136b0b0c3d427c8f17a4ed7f",
+                      "size":  1175
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/icon-goldcoin.png",
+                      "sha256":  "c21b0a644c8291095f2f12abc01e64c6ebee7a9e09835dbd39222ebfcd81f1f7",
+                      "size":  199
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/icon-help.png",
+                      "sha256":  "31cbd7f70aaa330586cf84bd4605938123df2025cb113262a92b07a32d7e8b8e",
+                      "size":  285
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/icon-inline-warning.png",
+                      "sha256":  "b4c00cb55f8840ba6241df522f57a526c8297333397bf3be475148cb9c7bf7a9",
+                      "size":  189
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/icon-lock-red.png",
+                      "sha256":  "771f124d24db37e8187c65c156d52f99a608dc56ef519d6d37cdb8165047b42c",
+                      "size":  213
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/icon-transfer.png",
+                      "sha256":  "ebe15e17bb084730927569878bc7f5aacf503e6187c7a706da7b5968814b1c51",
+                      "size":  519
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/lt.png",
+                      "sha256":  "bf2be0f8bc681719267104d816e2e4daa6159a103343730055dedb01a407d7ef",
+                      "size":  545
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/slot.png",
+                      "sha256":  "95aaaa99253752d480598d0007a7cff7636c5bdb2a63fc60855c02fbc1e7ed99",
+                      "size":  152
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/valor.png",
+                      "sha256":  "102d952349ef0f4e89aafb01a36d01619aa7d86ed05790bd64182dff887fd762",
+                      "size":  143
+                  },
+                  {
+                      "path":  "bin/valdraken/legendary/warning-triangle.png",
+                      "sha256":  "0a68fcd8628cd0e60223a77d855d8c30f8833be764e92e60d96db5d97031b18e",
+                      "size":  261
+                  },
+                  {
                       "path":  "bin/valdraken/MyBonus.qml",
                       "sha256":  "d1ea6972446250cf3dbf9a8478e92424f2adb02d9633071c6b6a9840df418871",
                       "size":  15149
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "c8ada9eccceb77b5702bd87d731338a9f7aa53e80c3598b365342200bb1fee31",
-                      "size":  4101
+                      "sha256":  "08e807b3747599cb08e84a0ae3d3289683e553b531fe6b24a2539e677d858485",
+                      "size":  4275
                   },
                   {
                       "path":  "bin/valdraken/Raids.qml",

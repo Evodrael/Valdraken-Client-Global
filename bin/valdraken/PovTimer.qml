@@ -106,4 +106,9 @@ Item {
   Loader {
     source: Qt.resolvedUrl("Raids.qml")
   }
+
+  // 07/12/2026 (test server): Legendary Tier (aprimorar + transferir) em janela; vigia a cadeia "Legendary Tier"
+  Loader {
+    source: Qt.resolvedUrl("Legendary.qml")
+  }
 }
