@@ -21,18 +21,73 @@ Item {
     property int agora: 0
     property int n: 0
     property int r: fim > agora ? fim - agora : 0
+    // 09/12/2026: duas caixas, uma para o tempo e outra (embaixo) para o afixo corrompido da corrida
+    property string af: ""
+    property string ad: ""
     visible: r > 0
-    width: povT.implicitWidth + 10; height: 16
-    color: "#b4000000"; border.color: "#8a6a2a"
+    width: Math.max(caixaTempo.width, af.length ? caixaAfixo.width : 0)
+    height: af.length ? caixaAfixo.y + caixaAfixo.height : 16
+    color: "transparent"
 
-    Text {
-      id: povT
-      anchors.centerIn: parent
-      font.pixelSize: 11; font.bold: true
-      color: pov.r <= 120 ? "#ff4a4a" : pov.r <= 600 ? "#ffa340" : "#f2d38a"
-      text: "PoV  " + Math.floor(pov.r / 3600) + ":" + ("0" + Math.floor(pov.r % 3600 / 60)).slice(-2) + ":" + ("0" + pov.r % 60).slice(-2)
+    Rectangle {
+      id: caixaTempo
+      width: povT.implicitWidth + 10; height: 16
+      color: "#b4000000"; border.color: "#8a6a2a"
+      Text {
+        id: povT
+        anchors.centerIn: parent
+        font.pixelSize: 11; font.bold: true
+        color: pov.r <= 120 ? "#ff4a4a" : pov.r <= 600 ? "#ffa340" : "#f2d38a"
+        text: "PoV  " + Math.floor(pov.r / 3600) + ":" + ("0" + Math.floor(pov.r % 3600 / 60)).slice(-2) + ":" + ("0" + pov.r % 60).slice(-2)
+      }
     }
-
+    Rectangle {
+      id: caixaAfixo
+      // 09/12/2026: so o icone do afixo (af = chaves "k1,k2"); o nome e o efeito ficam na dica
+      visible: pov.af.length > 0
+      y: caixaTempo.height + 3
+      width: linhaIcones.implicitWidth + 6; height: 24
+      color: "#b4000000"; border.color: "#7a3aa0"
+      Row {
+        id: linhaIcones
+        anchors.centerIn: parent
+        spacing: 2
+        Repeater {
+          model: pov.af.length ? pov.af.split(",").length : 0
+          delegate: Image {
+            required property int index
+            width: 20; height: 20
+            smooth: true; mipmap: true
+            source: Qt.resolvedUrl("afixos/" + pov.af.split(",")[index] + ".png")
+          }
+        }
+      }
+      MouseArea {
+        id: maPov; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton
+        onContainsMouseChanged: if (containsMouse) dicaPovCaixa.posicionar()
+      }
+    }
+    // a dica mora na janela (por cima das backpacks e de tudo) e abre para a ESQUERDA do icone
+    Rectangle {
+      id: dicaPovCaixa
+      parent: pov.win ? pov.win.contentItem : pov
+      visible: maPov.containsMouse && pov.ad.length > 0 && pov.visible
+      z: 10050
+      width: 232; height: dicaPov.implicitHeight + 10
+      color: "#f0202020"; border.color: "#7a3aa0"
+      function posicionar() {
+        var p = caixaAfixo.mapToItem(dicaPovCaixa.parent, 0, 0);
+        x = Math.max(2, p.x - width - 4);
+        y = p.y;
+      }
+      Text {
+        id: dicaPov
+        x: 6; y: 5; width: 220
+        wrapMode: Text.WordWrap
+        font.pixelSize: 11; color: "#e0e0e0"
+        text: pov.ad.split(" | ").join("\n")
+      }
+    }
     function nome() {
       if (nomeFixo.length > 0) return nomeFixo;
       var t = win ? win.title : "", i = t.lastIndexOf(" - ");
@@ -62,7 +117,12 @@ Item {
         if (nome.length == 0 || pov.base.length == 0) { pov.fim = 0; return; }
         var x = new XMLHttpRequest;
         x.onreadystatechange = function() {
-          if (x.readyState == 4 && x.status == 200) pov.fim = pov.agora + parseInt(x.responseText);
+          if (x.readyState == 4 && x.status == 200) {
+            var l = String(x.responseText).split("\n");
+            pov.fim = pov.agora + parseInt(l[0]);
+            pov.af = l.length > 1 ? l[1] : "";
+            pov.ad = l.length > 2 ? l.slice(2).join(" ") : "";
+          }
         };
         x.open("GET", pov.base + encodeURIComponent(nome));
         x.send();

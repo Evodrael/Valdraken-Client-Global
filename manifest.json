@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.30",
-    "generated":  "2026-12-08T18:49:44-03:00",
+    "version":  "15.30.31",
+    "generated":  "2026-12-09T12:26:23-03:00",
     "count":  11075,
     "files":  [
                   {
@@ -50524,8 +50524,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Cartografo.qml",
-                      "sha256":  "f46792068148434463306a7c7d6123f4b373a50b1e64ab39f3cb90b7ab81e1b3",
-                      "size":  56825
+                      "sha256":  "4da4f8f3e0d51439d811deb620558005e5fe2b99abbf5d0e575d3a93f8f57fa0",
+                      "size":  65629
                   },
                   {
                       "path":  "bin/valdraken/Craft.qml",
@@ -50689,8 +50689,8 @@
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "e32484e28f19741e1d8ce349a97b1e12a0a1bc8476654295ed37a5348f9ec585",
-                      "size":  4454
+                      "sha256":  "9ce7eeea4ca4a35db11083819540af1d3eb1bcdc488ae07d0c91e400a15f163d",
+                      "size":  6671
                   },
                   {
                       "path":  "bin/valdraken/Raids.qml",

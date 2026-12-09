@@ -97,7 +97,7 @@ Item {
   property var jaVisto: null
 
   function ehPrincipal(c) {
-    return c && c.dialogTitle === titulo && typeof c.dialogText === "string" && c.dialogText.indexOf("Mapas em uso") === 0;
+    return c && c.dialogTitle === titulo && typeof c.dialogText === "string" && (c.dialogText.indexOf("Mapas da mochila") === 0 || c.dialogText.indexOf("Mapas em uso") === 0);
   }
 
   // devolve o Item cuja propriedade controller e uma ModalWindow da Estatua (principal = so a lista de mapas)
@@ -286,6 +286,11 @@ Item {
         if (raiz.modo === "escolher") raiz.modo = "ops";
       } else {
         raiz.modo = "afixos";
+      }
+      // sem mapa na mochila (09/12/2026): a Estatua vira a loja
+      if (d.m.length === 0) {
+        raiz.modo = "loja";
+      } else if (!depois) {
         // use no mapa perto da Estatua (02/12/2026): o servidor diz qual mapa vem selecionado
         if (d.sel !== undefined && d.sel !== null)
           for (var k2 = 0; k2 < d.m.length; k2++) if (String(d.m[k2].s) === String(d.sel)) s = k2;
@@ -342,7 +347,7 @@ Item {
 
   function textoOp(m, op, af) {
     if (!m || !op) return "";
-    var t = [op.r + " - " + m.nm + " " + m.nv, ""];
+    var t = [op.r + " - " + m.nm + " " + m.p, ""];
     if (af) t.push("Afixo: " + af.n);
     var ex = op.ex || [], cu = op.cu || [];
     for (var i = 0; i < ex.length; i++) t.push(ex[i]);
@@ -383,7 +388,16 @@ Item {
   readonly property var corGrupo: ({ criatura: "#ff9c6b", ambiente: "#7fc8ff", jogador: "#f2d38a", especial: "#b6e36b" })
 
   // o JSON manda tabela vazia como {} ou []: sempre lista
-  function lista(v) { return Array.isArray(v) ? v : []; }
+  // 09/12/2026: o que passa por um Repeater (modelData) vira QVariantMap e a lista de dentro vira
+  // QVariantList, que nao e Array: sem isto os custos e os bosses sumiam da janela
+  function ehLista(v) { return Array.isArray(v) || (!!v && typeof v === "object" && typeof v.length === "number"); }
+  function lista(v) {
+    if (Array.isArray(v)) return v;
+    if (!ehLista(v)) return [];
+    var r = [];
+    for (var i = 0; i < v.length; i++) r.push(v[i]);
+    return r;
+  }
   readonly property var riscos: [["tranquilo", "#8fd16a"], ["desafio", "#f2d38a"], ["perigo", "#ff6a6a"]]
   function risco(rk) {
     if (!rk) return null;
@@ -403,7 +417,7 @@ Item {
     if (!op) return "";
     var r = [], ex = lista(op.ex);
     for (var i = 0; i < ex.length; i++) r.push(ex[i]);
-    if (!Array.isArray(op.cc)) {          // servidor antigo: custo em texto
+    if (!ehLista(op.cc)) {          // servidor antigo: custo em texto
       var cu = lista(op.cu);
       if (cu.length) { r.push(""); r.push("Custo:"); for (var j = 0; j < cu.length; j++) r.push(cu[j]); }
     }
@@ -413,8 +427,8 @@ Item {
     if (!op) return "";
     var r = [], cx = lista(op.cx);
     for (var i = 0; i < cx.length; i++) r.push(cx[i].t);
-    if (!op.ok && op.bl && op.bl.length && Array.isArray(op.cc)) r.push(op.bl);
-    if (!Array.isArray(op.cc) && op.bl && op.bl.length) r.push(op.bl);
+    if (!op.ok && op.bl && op.bl.length && ehLista(op.cc)) r.push(op.bl);
+    if (!ehLista(op.cc) && op.bl && op.bl.length) r.push(op.bl);
     return r.join("\n");
   }
   function dicaAfixo(a) {
@@ -439,7 +453,14 @@ Item {
   function textoVagas() {
     var r = [], v = dados ? (dados.vg || []) : [];
     for (var i = 0; i < v.length; i++) r.push(v[i].n + " " + v[i].u + "/" + v[i].l);
-    return r.join("   ");
+    if (r.length) return r.join("   ");
+    // sem vagas desde 09/12/2026: so a mochila e as corridas do dia
+    var c = dados && dados.c ? dados.c.m : 3;
+    return "Só os mapas da mochila aparecem aqui. Arraste um mapa até um slot livre: " + c + " corridas por dia, em qualquer mapa.";
+  }
+  function tituloVagas() {
+    var v = dados ? (dados.vg || []) : [];
+    return v.length ? "Mapas em uso" : "Mapas da mochila: " + (dados ? (dados.m || []).length : 0);
   }
 
   function pedirAbrir(i) {
@@ -449,12 +470,45 @@ Item {
     confirmar = i;
   }
 
+  // ------------------------------------------------ Selo de Corrupcao (08/12/2026)
+  // o servidor manda cz so para nemesis comum: "" = pode corromper, texto = por que nao.
+  // Na janela nativa "Path of Valdraken" a linha da corrupcao e a ULTIMA (depois das revisitas),
+  // entao o indice da escolha aqui e o mesmo da linha la: rv.length + 1.
+  readonly property color roxo: "#c86bd8"
+  function temSelo(m) { return !!(m && typeof m.cz === "string" && dados && dados.sl); }
+  function linhaSelo(m) { return lista(m ? m.rv : null).length + 1; }
+  function material() {
+    var r = dados ? lista(dados.mt).slice() : [];
+    var sl = dados ? dados.sl : null;
+    if (sl) {
+      // sem fragmentos desde 08/12/2026: o selo cai direto (ch% por nemesis concluida)
+      var n = Number(sl.n) || 0;
+      r.push({ ic: sl.ic, q: n, t: String(n),
+        n: "Selos de Corrupção " + n + " (cada nemesis concluída tem " + (Number(sl.ch) || 0) + "% de chance de deixar um)" });
+    }
+    return r;
+  }
+  function previsaoSelo(m) {
+    var sl = dados && dados.sl ? dados.sl : {}, nAf = lista(m.af).length, bx = Number(m.bx) || 0;
+    var depois = Math.round(((1 + bx / 100) * (1 + (Number(sl.b) || 0) / 100) - 1) * 100);
+    var ax = Number(sl.ax) || 1, dm = ((Number(sl.dm) || 150) / 100).toFixed(1).replace(".", ",");
+    return "Corrida corrompida: gasta 1 Selo de Corrupção (você tem " + (Number(sl.n) || 0) + ")\n"
+      + "Afixos  " + nAf + "  »  " + (nAf + ax) + "   (+" + ax + " da corrupção, sorteado)\n"
+      + "Dano das criaturas  x1,0  »  x" + dm + "\n"
+      + "Recompensa  +" + bx + "%  »  +" + depois + "%   (mais o afixo sorteado)\n"
+      + "Concluir: +" + (Number(sl.htp) || 0) + " Hunting Task Points. Morrer ou sair: perde o selo.\n"
+      + "O mapa não é alterado e não perde nível."
+      + (m.cz ? "\n\n" + m.cz : "");
+  }
+
   // abrir: sem revisita responde "Abrir" na principal; com revisita, encadeia a janela "Path of Valdraken"
   function abrirCorrida() {
     var i = confirmar, m = mapa(i);
+    if (!m) { confirmar = -1; return; }
+    // a linha do selo sem selo: fica na caixa (o texto ja diz o motivo)
+    if (temSelo(m) && escolhaAbrir === linhaSelo(m) && m.cz !== "") return;
     confirmar = -1;
-    if (!m) return;
-    if (lista(m.rv).length === 0) responder("Abrir", i);
+    if (lista(m.rv).length === 0 && !temSelo(m)) responder("Abrir", i);
     else iniciarCadeia({ tipo: "abrir", passo: "revisita", row: escolhaAbrir }, "Abrir", i);
   }
 
@@ -531,6 +585,12 @@ Item {
               border.width: slot.alvo ? 1 : 0
               border.color: slot.livre ? raiz.dourado : "#ff6a6a"
             }
+            // corrida corrompida com selo (08/12/2026): slot roxo
+            Rectangle {
+              anchors.fill: parent; anchors.margins: 1
+              visible: slot.u !== null && slot.u.tp === "selo"
+              color: "#30c86bd8"; border.width: 1; border.color: raiz.roxo
+            }
             // o mapa que gastou esta corrida (o servidor anota desde 02/12/2026)
             // as anotadas ficam nos ultimos slots usados (corridas de antes da anotacao ficam "Usada")
             property var u: {
@@ -548,7 +608,7 @@ Item {
             TibiaText {
               anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 7 }
               text: slot.livre ? "Livre" : !slot.u ? "Usada"
-                : ((slot.u.tp === "fenda" || slot.u.tp === "fendac") ? "Fenda" : slot.u.tp === "rush" ? "Rush" : slot.u.nm) + " " + slot.u.nv
+                : ((slot.u.tp === "fenda" || slot.u.tp === "fendac") ? "Fenda" : slot.u.tp === "rush" ? "Rush" : ({ Medium: "Med.", Nemesis: "Nem." })[slot.u.nm] || slot.u.nm) + " " + (slot.u.p || slot.u.nv)   // 09/12/2026: "Nemesis 90" nao cabia
               color: slot.livre ? "#8fd16a" : !slot.u ? "#7a7a7a"
                 : slot.u.res === "m" ? "#ff6a6a" : slot.u.res === "" ? raiz.dourado : "#a8a8a8"
             }
@@ -566,7 +626,7 @@ Item {
                 id: dicaSlot
                 anchors.centerIn: parent
                 color: raiz.cinza
-                text: !slot.u ? "" : slot.u.nm + " " + slot.u.nv + " (poder " + slot.u.p + ")\nCorrida de hoje: "
+                text: !slot.u ? "" : slot.u.nm + " - nível " + slot.u.p + "\nCorrida de hoje: "
                   + (slot.u.res === "m" ? "morte" : slot.u.res === "" ? "em curso" : "feita") + "."
               }
             }
@@ -577,7 +637,7 @@ Item {
       TibiaText {
         id: vagasTitulo
         anchors { left: slots.right; leftMargin: 12; top: slots.top }
-        text: "Mapas em uso"; color: raiz.cinza; font.bold: true
+        text: raiz.tituloVagas(); color: raiz.cinza; font.bold: true
       }
       TibiaText {
         anchors { left: vagasTitulo.left; right: parent.right; top: vagasTitulo.bottom; topMargin: 4 }
@@ -595,11 +655,13 @@ Item {
           anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
           spacing: 2
           Repeater {
-            model: raiz.dados ? raiz.lista(raiz.dados.mt) : []
+            id: repMaterial
+            model: raiz.material()
             delegate: Item {
               id: mat
               required property var modelData
-              width: 118; height: 34
+              // a barra tem largura fixa: com o bloco do selo (08/12/2026) cada um encolhe
+              width: Math.min(118, Math.floor((barraMaterial.width - 12) / Math.max(1, repMaterial.count)) - 2); height: 34
               ScalableObjectDisplay {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32; height: 32
@@ -633,7 +695,80 @@ Item {
         caption: "Seus mapas"
         source: "qrc:/images/2pixel-up-frame-borderimage.png"
 
+        // sem mapa na mochila (09/12/2026): quem dropa cada tipo de mapa, em tabela
+        Column {
+          visible: !!raiz.dados && raiz.dados.m.length === 0
+          anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: caixaMapas.captionHeight + 8; leftMargin: 10; rightMargin: 10 }
+          spacing: 8
+          Column {
+            width: parent.width
+            spacing: 3
+            TibiaText {
+              width: parent.width; horizontalAlignment: Text.AlignHCenter
+              text: "Você não tem nenhum mapa"; color: raiz.dourado; font.bold: true
+            }
+            TibiaText {
+              width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+              color: raiz.apagado
+              text: "A Estátua só enxerga a sua mochila: mapas no depot ou na casa não aparecem."
+            }
+          }
+          // fo = [{t, d, b=[{n, c}]}]
+          Repeater {
+            model: raiz.dados ? raiz.lista(raiz.dados.fo) : []
+            delegate: Column {
+              id: fonte
+              required property var modelData
+              required property int index
+              // o modelData de um Repeater vira QVariantMap: a lista de dentro nao e Array; ler do JSON original
+              property var bosses: raiz.dados && raiz.dados.fo && raiz.dados.fo[index] ? raiz.lista(raiz.dados.fo[index].b) : []
+              width: parent ? parent.width : 0
+              spacing: 4
+              Item {
+                width: parent.width; height: tituloFonte.implicitHeight + 4
+                TibiaText { id: tituloFonte; anchors { left: parent.left; bottom: parent.bottom; bottomMargin: 2 } text: fonte.modelData.t; color: raiz.dourado; font.bold: true }
+                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: "#5a4a2a" }
+              }
+              TibiaText {
+                width: parent.width; wrapMode: Text.WordWrap
+                text: fonte.modelData.d; color: raiz.apagado
+              }
+              Grid {
+                width: parent.width
+                columns: 2; columnSpacing: 4; rowSpacing: 3
+                Repeater {
+                  model: fonte.bosses.length
+                  delegate: Rectangle {
+                    id: linhaBoss
+                    required property int index
+                    property var b: fonte.bosses[index]
+                    width: fonte.bosses.length === 1 ? fonte.width : (fonte.width - 4) / 2
+                    height: 20
+                    color: "#262626"; border.color: "#3a3a3a"
+                    TibiaText {
+                      anchors { left: parent.left; leftMargin: 6; right: chanceBoss.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                      text: linhaBoss.b ? linhaBoss.b.n : ""; color: raiz.cinza; elide: Text.ElideRight
+                    }
+                    TibiaText {
+                      id: chanceBoss
+                      anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                      text: linhaBoss.b ? linhaBoss.b.c : ""; font.bold: true
+                      color: linhaBoss.b && parseFloat(String(linhaBoss.b.c).replace(",", ".")) >= 50 ? "#8fd16a" : raiz.dourado
+                    }
+                  }
+                }
+              }
+            }
+          }
+          TibiaText {
+            width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+            color: raiz.apagado
+            text: "Chance por jogador com 2% ou mais do dano no boss."
+          }
+        }
+
         TibiaScrollView {
+          visible: !raiz.dados || raiz.dados.m.length > 0   // sem mapa: sem barra de rolagem por cima do aviso
           anchors.fill: parent
           anchors.topMargin: caixaMapas.captionHeight + 4
           anchors.leftMargin: 4; anchors.rightMargin: 2; anchors.bottomMargin: 4
@@ -663,17 +798,17 @@ Item {
                   width: 32; height: 32
                   showBackground: false; scaleFactor: 1; animated: true
                   typeid: carta.m ? Number(carta.m.ic) : 0
-                  opacity: carta.m && carta.m.vg === "guardado" ? 0.45 : 1
+                  opacity: carta.m && (carta.m.vg === "guardado" || carta.m.uh) ? 0.45 : 1
                 }
                 TibiaText {
                   id: ctag
                   anchors { right: parent.right; rightMargin: 7; top: parent.top; topMargin: 6 }
-                  text: !carta.m ? "" : carta.m.vg === "guardado" ? "guardado" : carta.tipo ? (carta.m.tp === "corrompido" ? carta.tipo[0] : "1 corrida") : carta.m.vg === "livre" ? "vaga livre" : ""
-                  color: !carta.m ? raiz.apagado : carta.m.vg === "guardado" ? raiz.apagado : carta.tipo ? carta.tipo[1] : "#8fd16a"
+                  text: !carta.m ? "" : carta.m.uh ? "usado hoje" : carta.m.vg === "guardado" ? "guardado" : carta.tipo ? (carta.m.tp === "corrompido" ? carta.tipo[0] : "1 corrida") : carta.m.vg === "livre" ? "vaga livre" : ""
+                  color: !carta.m ? raiz.apagado : carta.m.uh ? "#ff8a6a" : carta.m.vg === "guardado" ? raiz.apagado : carta.tipo ? carta.tipo[1] : "#8fd16a"
                 }
                 TibiaText {
                   anchors { left: parent.left; leftMargin: 46; right: ctag.left; rightMargin: 4; top: parent.top; topMargin: 6 }
-                  text: carta.m ? carta.m.nm + " " + carta.m.nv : ""
+                  text: carta.m ? carta.m.nm : ""
                   color: raiz.dourado; font.bold: true; elide: Text.ElideRight
                 }
                 TibiaText {
@@ -684,7 +819,7 @@ Item {
                 }
                 TibiaText {
                   anchors { left: parent.left; leftMargin: 46; right: cbonus.left; rightMargin: 4; bottom: parent.bottom; bottomMargin: 6 }
-                  text: carta.m ? "Poder " + carta.m.p + "  -  " + carta.m.af.length + (carta.m.af.length === 1 ? " afixo" : " afixos") : ""
+                  text: carta.m ? "Nível " + carta.m.p + "  -  " + carta.m.af.length + (carta.m.af.length === 1 ? " afixo" : " afixos") : ""
                   color: raiz.motivoNaoAbre(carta.m).length && carta.m.vg !== "guardado" ? "#c87a6a" : "#a8a8a8"; elide: Text.ElideRight
                 }
 
@@ -722,11 +857,6 @@ Item {
             }
           }
         }
-        TibiaText {
-          anchors.centerIn: parent
-          visible: raiz.dados !== null && raiz.dados.m.length === 0
-          text: "Nenhum mapa na mochila."; color: raiz.apagado
-        }
       }
 
       // ------------------------------------------------ afixos do mapa escolhido
@@ -742,7 +872,7 @@ Item {
         TibiaText {
           id: detNome
           anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; top: parent.top; topMargin: caixaDetalhe.captionHeight + 6 }
-          text: caixaDetalhe.loja ? "Loja da Estátua" : caixaDetalhe.m ? caixaDetalhe.m.nm + " " + caixaDetalhe.m.nv : ""
+          text: caixaDetalhe.loja ? "Loja da Estátua" : caixaDetalhe.m ? caixaDetalhe.m.nm : ""
           color: raiz.dourado; font.pixelSize: 14; font.bold: true
         }
         TibiaText {
@@ -756,7 +886,7 @@ Item {
             }
             var m = caixaDetalhe.m;
             if (!m) return "";
-            var t = "Poder " + m.p, tp = raiz.tipos[m.tp];
+            var t = "Nível " + m.p, tp = raiz.tipos[m.tp];
             if (tp) t += "  -  " + tp[0];
             if (m.tp === "corrompido") t += " (" + m.r + " corrida(s))";
             else if (m.tp !== "normal") t += " (1 corrida)";
@@ -930,6 +1060,7 @@ Item {
         id: bLoja
         anchors { right: bOps.left; rightMargin: 6; bottom: parent.bottom }
         width: 70; text: raiz.modo === "loja" ? "Afixos" : "Loja"
+        enabled: raiz.modo !== "loja" || (!!raiz.dados && raiz.dados.m.length > 0)
         onClicked: raiz.modo = raiz.modo === "loja" ? "afixos" : "loja"
       }
 
@@ -966,24 +1097,28 @@ Item {
         color: "#a0000000"
         z: 60
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
-        TibiaFrame2PixelUpFilled {
+        // 09/12/2026: moldura de dialogo do Tibia (titulo na barra), como a Bigorna e o Craft
+        TibiaDialogFrameWithCaption {
           id: caixaConfirma
           anchors.centerIn: parent
-          width: 470; height: colAbrir.implicitHeight + 64
-          source: "qrc:/images/2pixel-up-frame-borderimage.png"
+          caption: "Abrir corrida"
+          source: "qrc:/images/skin/classic/dialog-frame-borderimage.png"
+          width: 470 + 2 * marginsToContent; height: topMarginToContent + colAbrir.implicitHeight + 64 + marginsToContent
           property var m: raiz.mapa(raiz.confirmar)
           property var rv: caixaConfirma.m ? raiz.lista(caixaConfirma.m.rv) : []
           // a escolha atual: 0 = o proprio mapa
-          property var rkSel: !caixaConfirma.m ? null : raiz.escolhaAbrir === 0 ? caixaConfirma.m.rk
+          property bool selo: raiz.temSelo(caixaConfirma.m)
+          property bool naLinhaSelo: caixaConfirma.selo && raiz.escolhaAbrir === raiz.linhaSelo(caixaConfirma.m)
+          property var rkSel: !caixaConfirma.m || caixaConfirma.naLinhaSelo ? null : raiz.escolhaAbrir === 0 ? caixaConfirma.m.rk
             : (caixaConfirma.rv[raiz.escolhaAbrir - 1] ? caixaConfirma.rv[raiz.escolhaAbrir - 1].rk : null)
-          Rectangle { anchors.fill: parent; anchors.margins: 2; color: "#e0202020" }
           Column {
             id: colAbrir
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+            x: caixaConfirma.marginsToContent + 14; y: caixaConfirma.topMarginToContent + 10
+            width: caixaConfirma.width - 2 * caixaConfirma.marginsToContent - 28
             spacing: 6
             TibiaText {
               width: parent.width; horizontalAlignment: Text.AlignHCenter
-              text: caixaConfirma.m ? caixaConfirma.m.nm + " " + caixaConfirma.m.nv : ""
+              text: caixaConfirma.m ? caixaConfirma.m.nm + " - nível " + caixaConfirma.m.p : ""
               color: raiz.dourado; font.bold: true
             }
             TibiaText {
@@ -992,6 +1127,13 @@ Item {
               text: visible ? caixaConfirma.rkSel.t : ""
               color: visible && raiz.risco(caixaConfirma.rkSel) ? raiz.risco(caixaConfirma.rkSel)[1] : "#a8a8a8"; font.bold: true
             }
+            // Selo de Corrupcao (08/12/2026): antes » depois da corrida corrompida
+            TibiaText {
+              width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+              visible: caixaConfirma.naLinhaSelo
+              text: visible ? raiz.previsaoSelo(caixaConfirma.m) : ""
+              color: caixaConfirma.m && caixaConfirma.m.cz ? "#ff6a6a" : raiz.roxo; font.bold: true
+            }
             TibiaText {
               width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
               color: raiz.cinza
@@ -999,21 +1141,25 @@ Item {
                 var m = caixaConfirma.m;
                 if (!m) return "";
                 var tp = raiz.tipos[m.tp];
-                var t = "Abrir " + m.nm + " " + m.nv + " (poder " + m.p + ")" + (tp && m.tp === "corrompido" ? " - " + tp[0] : "") + "?\n\n"
+                var t = "Abrir " + m.nm + " nível " + m.p + (tp && m.tp === "corrompido" ? " - " + tp[0] : "") + "?\n\n"
                   + "Gasta 1 das corridas de hoje (restam " + raiz.livres() + ").";
                 if (m.tp === "fenda" || m.tp === "fendac" || m.tp === "rush") t += "\nEste mapa tem uma corrida só e some depois dela.";
                 else if (m.vg === "livre") t += "\nO mapa vai ocupar uma vaga da categoria dele.";
                 if (caixaConfirma.rv.length) t += "\n\nEscolha a categoria: o próprio mapa ou revisitar uma abaixo.";
+                if (caixaConfirma.selo) t += "\nOu corrompa a corrida do próprio mapa com um Selo de Corrupção (última linha).";
                 return t;
               }
             }
             Repeater {
-              model: caixaConfirma.rv.length ? caixaConfirma.rv.length + 1 : 0
+              model: (caixaConfirma.rv.length || caixaConfirma.selo) ? caixaConfirma.rv.length + 1 + (caixaConfirma.selo ? 1 : 0) : 0
               delegate: Item {
                 id: escolha
                 required property int index
-                property var r: index === 0 ? caixaConfirma.m : caixaConfirma.rv[index - 1]
-                property var rc: escolha.r ? raiz.risco(escolha.r.rk) : null
+                property bool ehSelo: caixaConfirma.selo && index === caixaConfirma.rv.length + 1
+                property var r: index === 0 || escolha.ehSelo ? caixaConfirma.m : caixaConfirma.rv[index - 1]
+                property var rc: escolha.ehSelo ? (caixaConfirma.m && caixaConfirma.m.cz === ""
+                    ? ["1 de " + (Number(raiz.dados.sl.n) || 0) + " selos", raiz.roxo] : ["sem selo", "#ff6a6a"])
+                  : escolha.r ? raiz.risco(escolha.r.rk) : null
                 width: parent ? parent.width : 0
                 height: 30
                 TibiaFrame2PixelUpFilled { anchors.fill: parent; opacity: raiz.escolhaAbrir === escolha.index ? 0.95 : (maEsc.containsMouse ? 0.7 : 0.4); source: "qrc:/images/2pixel-up-frame-borderimage.png" }
@@ -1026,16 +1172,17 @@ Item {
                 TibiaText {
                   anchors { left: parent.left; leftMargin: 10; right: escRisco.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
                   font.bold: true; elide: Text.ElideRight
-                  color: raiz.dourado
-                  text: !escolha.r ? "" : escolha.index === 0 ? escolha.r.nm + " " + escolha.r.nv + "  (poder " + escolha.r.p + ")"
-                    : "Revisitar " + escolha.r.nm + "  (poder " + escolha.r.p + ")"
+                  color: escolha.ehSelo ? raiz.roxo : raiz.dourado
+                  text: !escolha.r ? "" : escolha.ehSelo ? "Corromper esta corrida  (nível " + escolha.r.p + ")"
+                    : escolha.index === 0 ? escolha.r.nm + "  (nível " + escolha.r.p + ")"
+                    : "Revisitar " + escolha.r.nm + "  (nível " + escolha.r.p + ")"
                 }
                 MouseArea { id: maEsc; anchors.fill: parent; hoverEnabled: true; onClicked: raiz.escolhaAbrir = escolha.index }
               }
             }
           }
           Row {
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 12 }
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: parent.marginsToContent + 10 }
             spacing: 10
             TibiaButton {
               width: 80; text: "Abrir"
@@ -1056,26 +1203,23 @@ Item {
         color: "#a0000000"
         z: 60
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
-        TibiaFrame2PixelUpFilled {
+        TibiaDialogFrameWithCaption {
           id: caixaOp
           anchors.centerIn: parent
-          width: 560; height: Math.min(conteudo.height - 10, colOp.implicitHeight + 64)
-          source: "qrc:/images/2pixel-up-frame-borderimage.png"
+          caption: caixaOp.op && caixaOp.m ? caixaOp.op.r + "  -  " + caixaOp.m.nm + " " + caixaOp.m.p : ""
+          source: "qrc:/images/skin/classic/dialog-frame-borderimage.png"
+          width: 600 + 2 * marginsToContent
+          height: Math.min(conteudo.height - 10, topMarginToContent + colOp.implicitHeight + 64 + marginsToContent)
           property var op: raiz.confOp ? raiz.confOp.op : null
           property var af: raiz.confOp ? raiz.confOp.af : null
           property var m: raiz.mapa(raiz.sel)
           property var cc: caixaOp.op ? raiz.lista(caixaOp.op.cc) : []
           property var po: caixaOp.op ? raiz.lista(caixaOp.op.po) : []
-          Rectangle { anchors.fill: parent; anchors.margins: 2; color: "#e0202020" }
           Column {
             id: colOp
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+            x: caixaOp.marginsToContent + 14; y: caixaOp.topMarginToContent + 10
+            width: caixaOp.width - 2 * caixaOp.marginsToContent - 28
             spacing: 6
-            TibiaText {
-              width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-              text: caixaOp.op && caixaOp.m ? caixaOp.op.r + "  -  " + caixaOp.m.nm + " " + caixaOp.m.nv : ""
-              color: raiz.dourado; font.bold: true
-            }
             TibiaText {
               width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
               text: raiz.previsaoOp(caixaOp.op, caixaOp.af)
@@ -1095,15 +1239,15 @@ Item {
             }
             Flow {
               anchors.horizontalCenter: parent.horizontalCenter
-              width: 3 * 168 + 2 * 4
-              spacing: 4
+              width: 2 * 280 + 6
+              spacing: 6
               visible: caixaOp.cc.length > 0
               Repeater {
                 model: caixaOp.cc
                 delegate: Item {
                   id: bloco
                   required property var modelData
-                  width: 168; height: 42
+                  width: 280; height: 44
                   Rectangle {
                     anchors.fill: parent
                     color: "#70000000"
@@ -1179,7 +1323,7 @@ Item {
             }
           }
           Row {
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 12 }
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: parent.marginsToContent + 10 }
             spacing: 10
             TibiaButton {
               width: 90; text: "Confirmar"
@@ -1201,23 +1345,24 @@ Item {
         color: "#a0000000"
         z: 60
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
-        TibiaFrame2PixelUpFilled {
+        TibiaDialogFrameWithCaption {
           id: caixaLoja
           anchors.centerIn: parent
-          width: 380; height: textoLoja.implicitHeight + 70
-          source: "qrc:/images/2pixel-up-frame-borderimage.png"
+          caption: "Loja da Estátua"
+          source: "qrc:/images/skin/classic/dialog-frame-borderimage.png"
+          width: 380 + 2 * marginsToContent; height: topMarginToContent + textoLoja.implicitHeight + 70 + marginsToContent
           property var it: raiz.confLoja >= 0 && raiz.dados && raiz.dados.lj ? raiz.dados.lj.it[raiz.confLoja] : null
-          Rectangle { anchors.fill: parent; anchors.margins: 2; color: "#e0202020" }
           TibiaText {
             id: textoLoja
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+            x: caixaLoja.marginsToContent + 14; y: caixaLoja.topMarginToContent + 12
+            width: caixaLoja.width - 2 * caixaLoja.marginsToContent - 28
             wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             color: raiz.cinza
             text: !caixaLoja.it ? "" : caixaLoja.it.ok ? "Comprar 1 " + caixaLoja.it.n + " por " + caixaLoja.it.p + "?"
               : caixaLoja.it.n + " custa " + caixaLoja.it.p + ".\nVocê não tem o suficiente."
           }
           Row {
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 12 }
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: parent.marginsToContent + 10 }
             spacing: 10
             TibiaButton {
               width: 80; text: "Comprar"
