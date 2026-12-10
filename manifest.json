@@ -50854,8 +50854,8 @@
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "81fda560dd2fae7f5ffa40ee37443e3f36237cb94bbf0507dcffa9b39a3aad91",
-                      "size":  7549
+                      "sha256":  "b1f49bd649bfbe8064873f7a7bff944f4fe0857027998669c8e7d669caa776ec",
+                      "size":  9058
                   },
                   {
                       "path":  "bin/valdraken/Raids.qml",

@@ -24,6 +24,32 @@ Item {
     // 09/12/2026: duas caixas, uma para o tempo e outra (embaixo) para o afixo corrompido da corrida
     property string af: ""
     property string ad: ""
+    // 10/12/2026 (auditoria): chave web por login. O site so entrega os dados dos modulos (login.php?central=,
+    // ?reset=, ?imbue=...) para quem prova ser o dono do char: sorteia uma chave, manda pelo jogo
+    // ("!vdkchave <chave>", silencioso) e passa a mesma chave no pedido do relogio; o site grava um cookie com ela
+    // e todos os modulos (mesmo motor QML, mesmo cookie) passam a ser atendidos.
+    property string chaveWeb: ""
+    property string chaveDe: ""
+    property var chatCtl: null
+    function acharChat(item, fundo) {
+      if (!item || fundo > 60) return null;
+      if (item.objectName === "chat" && item.chatController) return item.chatController;
+      var filhos = item.children || [];
+      for (var i = 0; i < filhos.length; i++) {
+        var r = acharChat(filhos[i], fundo + 1);
+        if (r) return r;
+      }
+      return null;
+    }
+    function mandarChave(nome) {
+      if (!chatCtl && win) chatCtl = acharChat(win.contentItem, 0);
+      if (!chatCtl || typeof chatCtl.sendKeyword !== "function") return;
+      var h = "0123456789abcdef", k = "";
+      for (var i = 0; i < 32; i++) k += h.charAt(Math.floor(Math.random() * 16));
+      chatCtl.sendKeyword("!vdkchave " + k);
+      chaveWeb = k; chaveDe = nome;
+      n = 14; // o proximo pedido do relogio sai em ~1 s e ja leva a chave
+    }
     visible: r > 0
     width: Math.max(caixaTempo.width, af.length ? caixaAfixo.width : 0)
     height: af.length ? caixaAfixo.y + caixaAfixo.height : 16
@@ -111,6 +137,8 @@ Item {
       interval: 1000; repeat: true; running: true
       onTriggered: {
         pov.agora = Date.now() / 1000;
+        var nm = pov.nome();
+        if (nm.length > 0 && pov.base.length > 0 && pov.chaveDe !== nm) pov.mandarChave(nm);
         // fora do PoV pergunta a cada 15 s; dentro, a cada 10 s (so para notar a saida: a conta e local)
         if (pov.n++ % (pov.r > 0 ? 10 : 15)) return;
         var nome = pov.nome();
@@ -124,7 +152,7 @@ Item {
             pov.ad = l.length > 2 ? l.slice(2).join(" ") : "";
           }
         };
-        x.open("GET", pov.base + encodeURIComponent(nome));
+        x.open("GET", pov.base + encodeURIComponent(nome) + (pov.chaveWeb.length > 0 ? "&k=" + pov.chaveWeb : ""));
         x.send();
       }
     }
