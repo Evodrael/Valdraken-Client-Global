@@ -131,12 +131,14 @@ Item {
   }
 
   Loader {
+    id: ldBonus
     y: pov.visible ? pov.height + 3 : 0
     source: Qt.resolvedUrl("BonusAtivo.qml")
   }
 
   // 30/11/2026 (test server): janela do !mybonus (nao desenha nada no minimapa; so vigia o texto do comando)
   Loader {
+    id: ldMyBonus
     source: Qt.resolvedUrl("MyBonus.qml")
   }
 
@@ -147,12 +149,14 @@ Item {
 
   // 02/12/2026 (test server): Ressonancia (botao azul acima do "B"; fora do combate, ao lado do B no minimapa)
   Loader {
+    id: ldResso
     y: pov.visible ? pov.height + 3 : 0
     source: Qt.resolvedUrl("Ressonancia.qml")
   }
 
   // 03/12/2026 (test server): Craft das forjas em janela (bigorna azul abaixo do "B"; vigia a ModalWindow das forjas)
   Loader {
+    id: ldCraft
     y: pov.visible ? pov.height + 3 : 0
     source: Qt.resolvedUrl("Craft.qml")
   }
@@ -164,16 +168,37 @@ Item {
 
   // 06/12/2026 (test server): Raids em janela; vigia as ModalWindows "Teleporte de Raid" e as das estatuas das raids
   Loader {
+    id: ldRaids
     source: Qt.resolvedUrl("Raids.qml")
   }
 
   // 07/12/2026 (test server): Legendary Tier (aprimorar + transferir) em janela; vigia a cadeia "Legendary Tier"
   Loader {
+    id: ldLegendary
     source: Qt.resolvedUrl("Legendary.qml")
   }
 
   // 08/12/2026 (test server): Pergaminhos de imbuement (!imbue) em janela; vigia a ModalWindow "Pergaminhos de Imbuement"
   Loader {
+    id: ldImbue
     source: Qt.resolvedUrl("Imbue.qml")
+  }
+
+  // 10/12/2026 (test server): Reset de Personagem (!reset) em janela; vigia as ModalWindows "Reset de Personagem" e "Confirmar reset"
+  Loader {
+    id: ldReset
+    source: Qt.resolvedUrl("Reset.qml")
+  }
+
+  // 10/12/2026 (test server): Tasks de kill (!task) em janela; vigia a ModalWindow "Task System" (Choose a task group)
+  Loader {
+    id: ldTasks
+    source: Qt.resolvedUrl("Tasks.qml")
+  }
+
+  // 10/12/2026 (test server): Central Valdraken (V + 6 favoritos no painel de combate; paginas e abas Bonus / Forja)
+  Loader {
+    source: Qt.resolvedUrl("Central.qml")
+    onLoaded: item.mods = { bonus: ldBonus, mybonus: ldMyBonus, resso: ldResso, craft: ldCraft, legendary: ldLegendary, imbue: ldImbue, raids: ldRaids, reset: ldReset, tasks: ldTasks }
   }
 }

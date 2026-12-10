@@ -105,7 +105,37 @@ Item {
   Connections {
     target: raiz.placeholder
     ignoreUnknownSignals: true
-    function onChildrenChanged() { vigia.restart() }
+    function onChildrenChanged() { raiz.ligarNativas(); vigia.restart() }
+  }
+
+  // 10/12/2026: a nativa some no MESMO quadro em que aparece (antes so a vigia, 40-240 ms depois: ela piscava).
+  // Cada Item de janela do placeholder ganha uma ligacao no visibleChanged (o client reaproveita o Item).
+  property var ligados: []
+  function ligarNativas() {
+    var novos = [];
+    ligarEm(raiz.placeholder, 0, novos);
+    for (var i = 0; i < novos.length; i++) novaNativa(novos[i]);
+  }
+  function ligarEm(item, fundo, novos) {
+    if (!item || fundo > 4) return;
+    if (item.controller !== undefined && item.controller !== null && ligados.indexOf(item) < 0) {
+      var l = ligados.slice(); l.push(item); ligados = l;
+      var este = item;
+      este.visibleChanged.connect(function() { if (este.visible) raiz.novaNativa(este); });
+      if (este.visible) novos.push(este);
+    }
+    var filhos = item.children || [];
+    for (var j = 0; j < filhos.length; j++) ligarEm(filhos[j], fundo + 1, novos);
+  }
+  function novaNativa(item) {
+    if (!item || item.visible === false) return;
+    if (raiz.janela(item, 4) === null) return;
+    if (raiz.recemFechada(item)) return;
+    // as do meio da cadeia (Aprimorar, Transferir) so quando fomos nos que pedimos; sem pedido elas ficam (nativo)
+    if (String(item.controller.dialogTitle) !== "Legendary Tier" && raiz.passo === "") return;
+    item.opacity = 0; item.enabled = false;
+    raiz.jaVisto = null;
+    vigia.restart();
   }
 
   // o client REAPROVEITA o Item e o controller: a janela fechada so fica invisivel
@@ -145,6 +175,26 @@ Item {
     }
   }
 
+  // 10/12/2026: fechado com resposta a caminho (trocou de aba no meio da acao): a janela que chega depois
+  // e fechada em silencio, sem reabrir o modulo por cima do outro
+  property bool descartar: false
+  property var fechadoC: null
+  property string fechadoTexto: ""
+  property real fechadoAte: 0
+  function novoPedido() { fechadoC = null; fechadoAte = 0; }
+  function marcarFechado(c) { if (c) { fechadoC = c; fechadoTexto = String(c.dialogText); fechadoAte = Date.now() + 1500; } }
+  function recemFechada(item) {
+    var c = item ? item.controller : null;
+    return !!c && c === fechadoC && Date.now() < fechadoAte && String(c.dialogText) === fechadoTexto;
+  }
+  function descartarJanela(item) {
+    descartar = false;
+    item.opacity = 0; item.enabled = false;
+    var c = item.controller, b = temBotao(c, "Fechar");
+    if (b >= 0) { try { c.answerButtonClicked(b, -1); } catch (e) {} }
+    devolver(item);
+  }
+
   function devolver(item) { if (item) { try { item.opacity = 1; item.enabled = true; } catch (e) {} } }
 
   function temBotao(c, rotulo) {
@@ -164,7 +214,11 @@ Item {
   }
 
   function chegou(item, titulo) {
-    if (titulo === "Legendary Tier") { carregar(item); return; }
+    if (titulo === "Legendary Tier") {
+      if (recemFechada(item)) return;
+      if (descartar) { passo = ""; espera.stop(); barra.parar(); descartarJanela(item); return; }
+      carregar(item); return;
+    }
     // janelas do meio da cadeia: so se fomos nos que pedimos
     var esperado = titulo === "Aprimorar Legendary Tier" ? "up" : (titulo === "Transferir Legendary Tier" ? "tr1" : "tr2");
     if (passo !== esperado) { if (passo !== "") soltar(item); return; }
@@ -211,7 +265,7 @@ Item {
 
   function soltar(item) {
     devolver(item);
-    passo = ""; espera.stop(); confirmando = false; barra.parar(); voo.visible = false;
+    passo = ""; descartar = false; espera.stop(); confirmando = false; barra.parar(); voo.visible = false;
     aberto = false; nativo = null; ctrl = null;
   }
 
@@ -276,6 +330,8 @@ Item {
   // ---------------------------------------------------------------- acoes (pela nativa escondida)
   function fechar() {
     var c = ctrl, b = temBotao(c, "Fechar");
+    marcarFechado(c);
+    descartar = passo !== "";
     devolver(nativo);
     aberto = false; nativo = null; ctrl = null; confirmando = false;
     if (c && b >= 0) { try { c.answerButtonClicked(b, -1); } catch (e) {} }
@@ -401,23 +457,25 @@ Item {
     id: rq
     required property var modelData
     readonly property bool ouro: String(modelData.n).toLowerCase() === "gold"
-    width: 206; height: 30
+    readonly property int lado: raiz.reqCompacto ? 24 : 30   // 10/12/2026: com muitos requisitos as linhas ficam mais baixas
+    readonly property int vw: raiz.reqCompacto ? 46 : 66
+    width: 206; height: lado
     BorderImage {
       id: funda
-      width: 30; height: 30
+      width: rq.lado; height: rq.lado
       source: raiz.img("funda"); border { left: 3; top: 3; right: 3; bottom: 3 }
       ScalableObjectDisplay {
-        anchors.centerIn: parent; width: 26; height: 26
-        showBackground: false; scaleFactor: 26 / 32; animated: true
+        anchors.centerIn: parent; width: rq.lado - 4; height: rq.lado - 4
+        showBackground: false; scaleFactor: (rq.lado - 4) / 32; animated: true
         visible: !rq.ouro; typeid: rq.ouro ? 0 : (Number(rq.modelData.ic) || 0)
       }
       Image { anchors.centerIn: parent; width: 18; height: 18; source: raiz.img("icon-goldcoin"); smooth: false; visible: rq.ouro }
     }
     TibiaText {
-      x: 36; width: parent.width - 36 - 70; anchors.verticalCenter: parent.verticalCenter
-      wrapMode: Text.WordWrap; maximumLineCount: 2; text: rq.modelData.n; color: raiz.cinzaCap; font.bold: true
+      x: rq.lado + 6; width: parent.width - x - rq.vw - 4; anchors.verticalCenter: parent.verticalCenter
+      wrapMode: raiz.reqCompacto ? Text.NoWrap : Text.WordWrap; elide: Text.ElideRight; maximumLineCount: raiz.reqCompacto ? 1 : 2; text: rq.modelData.n; color: raiz.cinzaCap; font.bold: true
     }
-    Valor { x: parent.width - 66; width: 66; anchors.verticalCenter: parent.verticalCenter; texto: rq.modelData.q; corTexto: rq.modelData.ok ? raiz.branco : raiz.vermelho }
+    Valor { x: parent.width - rq.vw; width: rq.vw; anchors.verticalCenter: parent.verticalCenter; texto: rq.modelData.q; corTexto: rq.modelData.ok ? raiz.branco : raiz.vermelho }
     MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: raiz.dica(rq.modelData.q + " " + rq.modelData.n + "  -  " + rq.modelData.t, rq); onExited: raiz.dica("", null) }
   }
 
@@ -437,6 +495,7 @@ Item {
   }
 
   // ---------------------------------------------------------------- janela (mesmas medidas do legendary.otui)
+  property bool reqCompacto: false   // mais de 7 requisitos (linha Moonsilver/Stellar): linhas de 24 px
   property bool movido: false
   function centralizar(p) {
     if (!p.parent || movido) return;
@@ -577,18 +636,19 @@ Item {
         readonly property bool maximo: raiz.modo === "up" && !!up && Number(up.nt) <= Number(e.t)
         readonly property var m: raiz.modo === "up" ? (up && !maximo ? raiz.lista(up.m) : []) : (tx ? raiz.lista(tx.m) : [])
         readonly property int chanceV: raiz.modo === "up" ? (up && !maximo ? Number(up.c) : -1) : (tx ? 100 : -1)
+        Binding { target: raiz; property: "reqCompacto"; value: palco.m.length > 7 }
         titulo: raiz.modo === "up" ? "Aprimorar Legendary Tier" : "Transferir Legendary Tier"
         ajuda: "Aprimorar usa martelo, jewel, token e gold. Set 3750 e a linha Moonsilver/Stellar podem falhar."
 
         Caixa {
           id: req
           x: 130; y: 30; width: 220
-          height: palco.m.length > 0 ? palco.m.length * 34 - 4 + 30 : 110
+          height: palco.m.length > 0 ? palco.m.length * (raiz.reqCompacto ? 27 : 34) - (raiz.reqCompacto ? 3 : 4) + 30 : 110
           escura: true
           titulo: "Requisitos"
           ajuda: "O material sai da mochila e, no que faltar, do stash. O gold sai do banco."
           Column {
-            x: 7; y: 22; spacing: 4
+            x: 7; y: 22; spacing: raiz.reqCompacto ? 3 : 4
             Repeater { model: palco.m; delegate: Req {} }
           }
           TibiaText {

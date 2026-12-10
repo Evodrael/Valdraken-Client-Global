@@ -28,6 +28,7 @@ Item {
   readonly property color cinzaEsc: "#a8a8a8"
   readonly property var caminhos: ["F", "B", "E"]
   readonly property var nomes: ({ F: "Fúria", B: "Bastião", E: "Eco" })
+  readonly property var coresSeg: ({ F: "#9c3434", B: "#4a7f32", E: "#76398a" })   // 10/12: fundo escuro + texto claro nos segmentos
   readonly property var cores: ({ F: "#ff6a6a", B: "#8fd16a", E: "#c86bd8" })
   readonly property var icones: ({ F: "furia", B: "bastiao", E: "eco" })
   readonly property var selos: ({ F: "selo_furia", B: "selo_bastiao", E: "selo_eco" })
@@ -79,6 +80,8 @@ Item {
   // o mesmo sprite 20x40 da grade do OTC: em cima solto, embaixo afundado
   Item {
     id: botao
+    // 10/12/2026: o botao saiu do painel; o modulo abre pela Central Valdraken (V e favoritos)
+    visible: false
     parent: raiz.noCombate ? raiz.casa : raiz
     width: raiz.noCombate ? raiz.alvo.width : 18
     height: raiz.noCombate ? raiz.alvo.height : 18
@@ -537,8 +540,8 @@ Item {
       // segmentos com o nome do caminho (nao depende so da cor: vermelho x verde)
       Fundo {
         id: barraSpell
-        anchors { left: tSpell.left; top: tSub.bottom; topMargin: 6 }
-        width: 392; height: 18
+        anchors { left: tSpell.left; top: tSub.bottom; topMargin: 4 }
+        width: 392; height: 22
         Row {
           anchors.fill: parent; anchors.margins: 3
           spacing: 3
@@ -548,13 +551,13 @@ Item {
               id: seg
               required property int index
               readonly property string cam: index < raiz.es().length ? raiz.es().charAt(index) : ""
-              width: 74; height: 12
-              color: cam.length ? raiz.cores[cam] : "#3a3a3a"
+              width: 74; height: 16
+              color: cam.length ? raiz.coresSeg[cam] : "#3a3a3a"
               TibiaText {
                 anchors.centerIn: parent
                 visible: seg.cam.length > 0
                 text: seg.cam.length ? raiz.nomes[seg.cam] : ""
-                color: "#101010"
+                color: "#f4f4f4"
                 font.bold: true
               }
             }
@@ -565,7 +568,7 @@ Item {
       TibiaText {
         id: tAtivo
         readonly property var itens: raiz.dados && Array.isArray(raiz.dados.at) ? raiz.dados.at : []
-        anchors { left: icSpell.left; right: parent.right; top: barraSpell.bottom; topMargin: 6; rightMargin: 10 }
+        anchors { left: icSpell.left; right: parent.right; top: barraSpell.bottom; topMargin: 4; rightMargin: 10 }
         wrapMode: Text.WordWrap
         maximumLineCount: 2
         elide: Text.ElideRight

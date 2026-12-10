@@ -21,6 +21,8 @@ Item {
   property string busca: ""
   property Item placeholder: null
   readonly property string marca: "Valdraken - Outfit & Mount Bonus"
+  // 10/12/2026: o servidor passou a mandar o titulo em portugues; aceitar os dois
+  readonly property string marca2: "Valdraken - Bônus de Outfits e Montarias"
   readonly property color dourado: "#f2d38a"
   readonly property color cinza: "#c0c0c0"
   readonly property color apagado: "#8a8a8a"
@@ -75,7 +77,7 @@ Item {
   function textoDoMyBonus(item, fundo) {
     if (!item || fundo > 4) return null;
     var c = item.controller;
-    if (c && c.modelData && typeof c.modelData.editText === "string" && c.modelData.editText.indexOf(marca) === 0) return c;
+    if (c && c.modelData && typeof c.modelData.editText === "string" && (c.modelData.editText.indexOf(marca) === 0 || c.modelData.editText.indexOf(marca2) === 0)) return c;
     var filhos = item.children || [];
     for (var i = 0; i < filhos.length; i++) {
       var r = textoDoMyBonus(filhos[i], fundo + 1);
@@ -94,6 +96,11 @@ Item {
       raiz.carregar(c);
     }
   }
+
+  // 10/12/2026: a Central pede "!mybonus modulo" (o servidor so grava o JSON, sem o texto) e chama isto: le
+  // o JSON depois de 900 ms, sem a janela de texto piscar
+  function abrirDireto() { leituraDireta.restart() }
+  Timer { id: leituraDireta; interval: 900; onTriggered: raiz.carregar(null) }
 
   function carregar(controller) {
     var n = nome();
@@ -363,7 +370,7 @@ Item {
         anchors { left: parent.left; right: fechar.left; rightMargin: 8; verticalCenter: fechar.verticalCenter }
         color: raiz.apagado
         text: raiz.dados && raiz.dados.st === 1 ? "Personagens da staff não recebem bônus de outfit."
-          : "Use !bonus para escolher a outfit e a montaria do bônus ativo."
+          : "Na aba Bônus ativo você escolhe a outfit, a montaria e a mochila que valem agora."
       }
 
       TibiaButton {

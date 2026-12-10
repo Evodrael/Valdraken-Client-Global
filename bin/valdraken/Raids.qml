@@ -13,6 +13,7 @@ import "qrc:/qt/qml/qmlcomponents/qml/"
 // Sem resposta (ou numero de linhas diferente) a nativa fica, como no client sem o modulo.
 //
 // JSON v1: o sc aid ag sel tt r=[{k,n,lv,ok,tr,ch,chn,cq,dn,dp,fx,b=[{n,st,t,o,pub,ins,lo=[{i,c,q}]}]}] e=[{r,b,t,l}]
+//          x=[{r,b,t,l,aid,n}] (08/12/2026: entrar de longe; no scroll a linha de x[i] e r.length + i)
 Item {
   id: raiz
   width: 0; height: 0
@@ -81,7 +82,34 @@ Item {
   Connections {
     target: raiz.placeholder
     ignoreUnknownSignals: true
-    function onChildrenChanged() { vigia.restart() }
+    function onChildrenChanged() { raiz.ligarNativas(); vigia.restart() }
+  }
+
+  // 10/12/2026: a nativa some no MESMO quadro em que aparece (antes so a vigia, 40-240 ms depois: ela piscava).
+  // Cada Item de janela do placeholder ganha uma ligacao no visibleChanged (o client reaproveita o Item).
+  property var ligados: []
+  function ligarNativas() {
+    var novos = [];
+    ligarEm(raiz.placeholder, 0, novos);
+    for (var i = 0; i < novos.length; i++) novaNativa(novos[i]);
+  }
+  function ligarEm(item, fundo, novos) {
+    if (!item || fundo > 4) return;
+    if (item.controller !== undefined && item.controller !== null && ligados.indexOf(item) < 0) {
+      var l = ligados.slice(); l.push(item); ligados = l;
+      var este = item;
+      este.visibleChanged.connect(function() { if (este.visible) raiz.novaNativa(este); });
+      if (este.visible) novos.push(este);
+    }
+    var filhos = item.children || [];
+    for (var j = 0; j < filhos.length; j++) ligarEm(filhos[j], fundo + 1, novos);
+  }
+  function novaNativa(item) {
+    if (!item || item.visible === false) return;
+    if (!(raiz.janela(item, 4) !== null)) return;
+    item.opacity = 0; item.enabled = false;
+    raiz.jaVisto = null;
+    vigia.restart();
   }
 
   function ehNossa(c) {
@@ -153,7 +181,7 @@ Item {
       var linhas = c.selectionList ? c.selectionList.length : 0;
       var titulo = String(c.dialogTitle);
       var ok = !!d && d.v === 1;
-      if (ok && titulo === raiz.tituloScroll) ok = d.o === "scroll" && linhas === raiz.lista(d.r).length;
+      if (ok && titulo === raiz.tituloScroll) ok = d.o === "scroll" && linhas === raiz.lista(d.r).length + raiz.lista(d.x).length;
       else if (ok) ok = d.o === "estatua" && d.tt === titulo && linhas === raiz.lista(d.e).length;
       if (!ok) { soltar(item); return; }
       raiz.dados = d;
@@ -195,18 +223,43 @@ Item {
     responder("Select", sel);
   }
 
+  // 08/12/2026: entrar de qualquer lugar. Na estatua: linhas de e (botao Entrar). Pelo scroll: linhas de x,
+  // que vem na ModalWindow do scroll depois das raids (linha = r.length + i, botao Select). O servidor exige
+  // o scroll, o nivel/acesso da raid e estar fora de combate.
+  function listaEntradas() {
+    if (!dados) return [];
+    return dados.o === "scroll" ? lista(dados.x) : lista(dados.e);
+  }
+
+  function indiceEntrada(bi, tipo) {
+    var e = listaEntradas();
+    for (var i = 0; i < e.length; i++)
+      if (Number(e[i].r) === sel + 1 && Number(e[i].b) === bi + 1 && e[i].t === tipo) return i;
+    return -1;
+  }
+
   function entrar(bi, tipo) {
-    var e = lista(dados ? dados.e : null);
-    for (var i = 0; i < e.length; i++) {
-      if (Number(e[i].r) === sel + 1 && Number(e[i].b) === bi + 1 && e[i].t === tipo) { responder("Entrar", i); return; }
+    var i = indiceEntrada(bi, tipo);
+    if (i < 0) return;
+    if (dados.o === "scroll") {
+      var r = raid();
+      if (!r || !r.ok || !dados.sc) return;
+      responder("Select", lista(dados.r).length + i);
+    } else {
+      responder("Entrar", i);
     }
   }
 
   function linhaEntrada(bi, tipo) {
-    var e = lista(dados ? dados.e : null);
-    for (var i = 0; i < e.length; i++)
-      if (Number(e[i].r) === sel + 1 && Number(e[i].b) === bi + 1 && e[i].t === tipo) return e[i];
-    return null;
+    var i = indiceEntrada(bi, tipo);
+    return i < 0 ? null : listaEntradas()[i];
+  }
+
+  function podeEntrar() {
+    if (!dados) return false;
+    if (dados.o !== "scroll") return true;
+    var r = raid();
+    return !!dados.sc && !!r && !!r.ok;
   }
 
   // ---------------------------------------------------------------- textos
@@ -406,8 +459,8 @@ Item {
               required property var modelData
               required property int index
               readonly property var est: raiz.agora >= 0 ? raiz.estado(modelData) : ["", raiz.cinza]
-              readonly property var linhaPub: raiz.dados && raiz.dados.o === "estatua" ? raiz.linhaEntrada(index, "publico") : null
-              readonly property var linhaIns: raiz.dados && raiz.dados.o === "estatua" ? raiz.linhaEntrada(index, "instancia") : null
+              readonly property var linhaPub: raiz.dados && raiz.sel >= 0 ? raiz.linhaEntrada(index, "publico") : null
+              readonly property var linhaIns: raiz.dados && raiz.sel >= 0 ? raiz.linhaEntrada(index, "instancia") : null
               readonly property bool botoes: linhaPub !== null || linhaIns !== null
               width: colBosses.width
               height: 8 + 44 + 8 + 16 + gradeLoot.height + (botoes ? 40 : 10)
@@ -455,11 +508,13 @@ Item {
                 spacing: 12
                 TibiaButton {
                   visible: carta.linhaPub !== null
+                  enabled: raiz.sel >= 0 && raiz.podeEntrar()
                   width: 210; height: 26; text: "Entrar - mundo aberto"
                   onClicked: raiz.entrar(carta.index, "publico")
                 }
                 TibiaButton {
                   visible: carta.linhaIns !== null
+                  enabled: raiz.sel >= 0 && raiz.podeEntrar()
                   width: 210; height: 26; text: "Entrar - instância privada"
                   onClicked: raiz.entrar(carta.index, "instancia")
                 }

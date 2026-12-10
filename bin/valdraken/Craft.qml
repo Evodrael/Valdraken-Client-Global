@@ -87,6 +87,8 @@ Item {
 
   Item {
     id: botao
+    // 10/12/2026: o botao saiu do painel; o modulo abre pela Central Valdraken (V e favoritos)
+    visible: false
     parent: raiz.noCombate ? raiz.casa : raiz
     width: raiz.noCombate ? raiz.alvo.width : 18
     height: raiz.noCombate ? raiz.alvo.height : 18

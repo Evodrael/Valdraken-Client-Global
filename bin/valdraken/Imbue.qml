@@ -101,7 +101,35 @@ Item {
   Connections {
     target: raiz.placeholder
     ignoreUnknownSignals: true
-    function onChildrenChanged() { vigia.restart() }
+    function onChildrenChanged() { raiz.ligarNativas(); vigia.restart() }
+  }
+
+  // 10/12/2026: a nativa some no MESMO quadro em que aparece (antes so a vigia, 40-240 ms depois: ela piscava).
+  // Cada Item de janela do placeholder ganha uma ligacao no visibleChanged (o client reaproveita o Item).
+  property var ligados: []
+  function ligarNativas() {
+    var novos = [];
+    ligarEm(raiz.placeholder, 0, novos);
+    for (var i = 0; i < novos.length; i++) novaNativa(novos[i]);
+  }
+  function ligarEm(item, fundo, novos) {
+    if (!item || fundo > 4) return;
+    if (item.controller !== undefined && item.controller !== null && ligados.indexOf(item) < 0) {
+      var l = ligados.slice(); l.push(item); ligados = l;
+      var este = item;
+      este.visibleChanged.connect(function() { if (este.visible) raiz.novaNativa(este); });
+      if (este.visible) novos.push(este);
+    }
+    var filhos = item.children || [];
+    for (var j = 0; j < filhos.length; j++) ligarEm(filhos[j], fundo + 1, novos);
+  }
+  function novaNativa(item) {
+    if (!item || item.visible === false) return;
+    if (!(raiz.janela(item, 4) !== null)) return;
+    if (raiz.recemFechada(item)) return;
+    item.opacity = 0; item.enabled = false;
+    raiz.jaVisto = null;
+    vigia.restart();
   }
 
   // o client REAPROVEITA o Item e o controller: a janela fechada so fica invisivel
@@ -136,12 +164,34 @@ Item {
       }
       var c = item.controller;
       if (!raiz.esperando && c === raiz.jaVisto && String(c.dialogText) === raiz.jaVistoTexto) return;
+      if (raiz.recemFechada(item)) return;
       raiz.jaVisto = c; raiz.jaVistoTexto = String(c.dialogText);
+      if (raiz.descartar) { raiz.esperando = false; espera.stop(); raiz.descartarJanela(item); return; }
       raiz.carregar(item);
     }
   }
 
   // ---------------------------------------------------------------- JSON
+  // 10/12/2026: fechado com resposta a caminho (trocou de aba no meio da acao): a janela que chega depois
+  // e fechada em silencio, sem reabrir o modulo por cima do outro
+  property bool descartar: false
+  property var fechadoC: null
+  property string fechadoTexto: ""
+  property real fechadoAte: 0
+  function novoPedido() { fechadoC = null; fechadoAte = 0; }
+  function marcarFechado(c) { if (c) { fechadoC = c; fechadoTexto = String(c.dialogText); fechadoAte = Date.now() + 1500; } }
+  function recemFechada(item) {
+    var c = item ? item.controller : null;
+    return !!c && c === fechadoC && Date.now() < fechadoAte && String(c.dialogText) === fechadoTexto;
+  }
+  function descartarJanela(item) {
+    descartar = false;
+    item.opacity = 0; item.enabled = false;
+    var c = item.controller, b = temBotao(c, "Fechar");
+    if (b >= 0) { try { c.answerButtonClicked(b, -1); } catch (e) {} }
+    devolver(item);
+  }
+
   function devolver(item) { if (item) { try { item.opacity = 1; item.enabled = true; } catch (e) {} } }
 
   function carregar(item) {
@@ -175,7 +225,7 @@ Item {
   // fora do trilho: devolve a nativa e sai da frente
   function soltar(item) {
     devolver(item);
-    esperando = false; espera.stop();
+    esperando = false; descartar = false; espera.stop();
     aberto = false; nativo = null; ctrl = null;
   }
 
@@ -195,6 +245,8 @@ Item {
 
   function fechar() {
     var c = ctrl, b = temBotao(c, "Fechar");
+    marcarFechado(c);
+    descartar = esperando;
     devolver(nativo);
     aberto = false; nativo = null; ctrl = null;
     if (c && b >= 0) { try { c.answerButtonClicked(b, -1); } catch (e) {} }

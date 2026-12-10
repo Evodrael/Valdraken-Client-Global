@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.32",
-    "generated":  "2026-12-09T16:35:30-03:00",
-    "count":  11076,
+    "version":  "15.30.33",
+    "generated":  "2026-12-10T14:10:26-03:00",
+    "count":  11121,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50524,8 +50524,8 @@
                   },
                   {
                       "path":  "bin/valdraken/BonusAtivo.qml",
-                      "sha256":  "f2e4207260b1e78ef7a871620b9d452d5ae575fb9441d4db6f7142b8cc338353",
-                      "size":  19620
+                      "sha256":  "e672f56b8810c0a752e7aeb41c6b43b55a78249a8cb33a1ee9a04b2f353f6eaf",
+                      "size":  19735
                   },
                   {
                       "path":  "bin/valdraken/Cartografo.qml",
@@ -50533,9 +50533,169 @@
                       "size":  65629
                   },
                   {
+                      "path":  "bin/valdraken/Central.qml",
+                      "sha256":  "9543b5f387dd6315b401040ed784a8fdbd6a32b76f9e8d7a49392c08631bdd6c",
+                      "size":  36512
+                  },
+                  {
+                      "path":  "bin/valdraken/central/agenda.png",
+                      "sha256":  "08bd838c31ef8aef306dad7b0fe7c8c460b58a776417e69b5660aa3c9b922700",
+                      "size":  1101
+                  },
+                  {
+                      "path":  "bin/valdraken/central/bonus.png",
+                      "sha256":  "e6422b82618a5e92460c653870e3f8bb4525769b383e171c9e559ca18f3cf4cb",
+                      "size":  1029
+                  },
+                  {
+                      "path":  "bin/valdraken/central/bot.png",
+                      "sha256":  "080f6009a7e1671e885952fe5e9a6069d36bf9f946726e1a707527dfcae7f92a",
+                      "size":  1080
+                  },
+                  {
+                      "path":  "bin/valdraken/central/button-grey-down.png",
+                      "sha256":  "e08cb650fa8dcdf64570d896592dff321b0f440243ab798043d0007672e990ff",
+                      "size":  5883
+                  },
+                  {
+                      "path":  "bin/valdraken/central/button-grey-up.png",
+                      "sha256":  "0e2b0f8d9f855e85f425691f89fe6bd0318a425ccccbc5dabed2604c609c944e",
+                      "size":  6100
+                  },
+                  {
+                      "path":  "bin/valdraken/central/central.png",
+                      "sha256":  "7169ba2fc01658990966ca883c6c550d4cee0b4f476841e589600a80e56b3740",
+                      "size":  1069
+                  },
+                  {
+                      "path":  "bin/valdraken/central/checkbox.png",
+                      "sha256":  "784583a3b969131b47e9a6b0705708fe64417c9f3f83651f7ade7ab47f03ccbd",
+                      "size":  3306
+                  },
+                  {
+                      "path":  "bin/valdraken/central/commands.png",
+                      "sha256":  "f47979b860f3a23dedced309758aeb473636d7d78365c7de0f403e78bc35352a",
+                      "size":  1166
+                  },
+                  {
+                      "path":  "bin/valdraken/central/desafios.png",
+                      "sha256":  "2a99d994138cdeb6bee7011ba4ab87ba5690b24490794537e86d809959151d37",
+                      "size":  1036
+                  },
+                  {
+                      "path":  "bin/valdraken/central/elements.png",
+                      "sha256":  "bb954f2e1d53fefbc55c04aeebd0a4038476fe2eb67435cc307a0f2c5ab7dd48",
+                      "size":  1086
+                  },
+                  {
+                      "path":  "bin/valdraken/central/estrela-off.png",
+                      "sha256":  "19418e46a4f882c53292437447b4cb1fa279ae051a525cee932a002fd01778db",
+                      "size":  173
+                  },
+                  {
+                      "path":  "bin/valdraken/central/estrela-on.png",
+                      "sha256":  "9290b34e85bfd024ea6748115f421f4f22518788bd0ac26324650bc36aecbcc5",
+                      "size":  173
+                  },
+                  {
+                      "path":  "bin/valdraken/central/exercise.png",
+                      "sha256":  "4b6e861ef2230eea53532e07e504a0e07db9092c4349303635de1b2fc42134a5",
+                      "size":  1104
+                  },
+                  {
+                      "path":  "bin/valdraken/central/forja.png",
+                      "sha256":  "0433231cf91cba7c270e7c252a5c84e166bbad2d674f8c581d2ed1e2763c18db",
+                      "size":  1280
+                  },
+                  {
+                      "path":  "bin/valdraken/central/frame.png",
+                      "sha256":  "0c878add747aa4a2599878324262321ed14231a43e4510f39a5c91aa35c3d5a6",
+                      "size":  15255
+                  },
+                  {
+                      "path":  "bin/valdraken/central/frame-dark.png",
+                      "sha256":  "51c0869e31b10f790d6cff57c2497cc97b97e8922b7f51eb3eba971dc9e8ecc2",
+                      "size":  6984
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild.png",
+                      "sha256":  "747afa430517ead752f9ed1fd4f62fb772720791eea5107bbd4a09406c72feda",
+                      "size":  1109
+                  },
+                  {
+                      "path":  "bin/valdraken/central/header.png",
+                      "sha256":  "14d724a3414ccc891b6887f8817bf21c60469176278a658d143867f83e49987a",
+                      "size":  2880
+                  },
+                  {
+                      "path":  "bin/valdraken/central/livecoins.png",
+                      "sha256":  "697357713e44e21ebaea042fa542cb2c855d667c72cb469ca6afa6436e69a423",
+                      "size":  1074
+                  },
+                  {
+                      "path":  "bin/valdraken/central/mapfinder.png",
+                      "sha256":  "b3f402547650a1c2059c07b6ff0ee870f4c854f72e65fe346827c25c0e52f3a9",
+                      "size":  1396
+                  },
+                  {
+                      "path":  "bin/valdraken/central/mountdoll.png",
+                      "sha256":  "cf7c05122fb8822f9ce5ce27c27f29d30f2670a8a4f4f0b2846c2b1cd84f62bb",
+                      "size":  1093
+                  },
+                  {
+                      "path":  "bin/valdraken/central/npcs.png",
+                      "sha256":  "eb30b045adf3eaf49d4d98062788d77b641b7a8f308f89eefde5f418871f9a1a",
+                      "size":  1060
+                  },
+                  {
+                      "path":  "bin/valdraken/central/passe.png",
+                      "sha256":  "8679a2d6d84c322b1377436c9c1a69e15322cced31e825b0e6efd12e25aa3ded",
+                      "size":  1092
+                  },
+                  {
+                      "path":  "bin/valdraken/central/prefs.png",
+                      "sha256":  "bf631db90ad353b5abb5b217d0170c39e34a3f6d93177a31b01529505c539274",
+                      "size":  1109
+                  },
+                  {
+                      "path":  "bin/valdraken/central/raids.png",
+                      "sha256":  "9d95aafed79341626f7414cfd0786c6b53dc400e474e031156ebebc4712befa1",
+                      "size":  1024
+                  },
+                  {
+                      "path":  "bin/valdraken/central/reset.png",
+                      "sha256":  "d36b7632ec3b2a1fd4c6a882e7c9393c79bf7977c32cbb47ccccaa44a298fc7e",
+                      "size":  1098
+                  },
+                  {
+                      "path":  "bin/valdraken/central/resso.png",
+                      "sha256":  "0ec4c2d2dfe85555d443dacf133f05d2124560ca2681a9bc89b9603bf897dadb",
+                      "size":  1340
+                  },
+                  {
+                      "path":  "bin/valdraken/central/task.png",
+                      "sha256":  "6b0bbfe64a3d2d40c60d489d629d26e31b9879a3b04135fb552e211f7a4ae131",
+                      "size":  1014
+                  },
+                  {
+                      "path":  "bin/valdraken/central/tasks.png",
+                      "sha256":  "eb204f42a39cdc209ed4d9a0f7f5784d40bdef01886246e106d0b7f9a8b3521c",
+                      "size":  1098
+                  },
+                  {
+                      "path":  "bin/valdraken/central/tiers.png",
+                      "sha256":  "a515b19c06365c968af1bb76ea89a9b2cbf211f867d4693c2633d448ac4b181d",
+                      "size":  1074
+                  },
+                  {
+                      "path":  "bin/valdraken/central/vazio.png",
+                      "sha256":  "f0e133122eb2a11d4f211ceb15192b0755522b8590e256d5f961144170451964",
+                      "size":  1073
+                  },
+                  {
                       "path":  "bin/valdraken/Craft.qml",
-                      "sha256":  "156804feaaae5ea4da1a428f34c51f445c02065f152daa2852c9d79c34e1b18e",
-                      "size":  37440
+                      "sha256":  "9dc13c5b1e410115f617039468a6f63a36ca400836d2c991323b4562ae1cf095",
+                      "size":  37555
                   },
                   {
                       "path":  "bin/valdraken/craft/botao.png",
@@ -50549,8 +50709,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Imbue.qml",
-                      "sha256":  "9c802eb8770f7d0234637348fb84c5a85fa81f53ba26147c89646211bf860927",
-                      "size":  19277
+                      "sha256":  "691e82566fbbc499564e723c30bb6b72345876c7e6b83bb201ebe27270169472",
+                      "size":  21628
                   },
                   {
                       "path":  "bin/valdraken/imbue/button-grey-down.png",
@@ -50594,8 +50754,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Legendary.qml",
-                      "sha256":  "600f40e8fc97855a88217943039e4a25b095e012f9d16c3290ff58c3982eb114",
-                      "size":  37879
+                      "sha256":  "c9eb233b6d7ef063841e590bd1b3e8f5ac3171384b1bb45c92066005ebd10265",
+                      "size":  41028
                   },
                   {
                       "path":  "bin/valdraken/legendary/button-grey-down.png",
@@ -50689,23 +50849,83 @@
                   },
                   {
                       "path":  "bin/valdraken/MyBonus.qml",
-                      "sha256":  "d1ea6972446250cf3dbf9a8478e92424f2adb02d9633071c6b6a9840df418871",
-                      "size":  15149
+                      "sha256":  "736e02cd798736e78114fb0ec20b3cdbc9bae3a86d70773e2f1765c70e7cefd5",
+                      "size":  15680
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "9ce7eeea4ca4a35db11083819540af1d3eb1bcdc488ae07d0c91e400a15f163d",
-                      "size":  6671
+                      "sha256":  "81fda560dd2fae7f5ffa40ee37443e3f36237cb94bbf0507dcffa9b39a3aad91",
+                      "size":  7549
                   },
                   {
                       "path":  "bin/valdraken/Raids.qml",
-                      "sha256":  "4c615eddd3057e0fba595baebfdc532243acf254774f6d822ee4ff8d6a9665e0",
-                      "size":  20511
+                      "sha256":  "bceded8da34983bec6075b10dcec5df06baeccba36a408e5fac637a00c067470",
+                      "size":  22637
+                  },
+                  {
+                      "path":  "bin/valdraken/Reset.qml",
+                      "sha256":  "ac3c37485aa09f5365dcb9a81903dc4c13de8be7a744ed9d7eade4e04326d8a2",
+                      "size":  25022
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/button-grey-down.png",
+                      "sha256":  "e08cb650fa8dcdf64570d896592dff321b0f440243ab798043d0007672e990ff",
+                      "size":  5883
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/button-grey-up.png",
+                      "sha256":  "0e2b0f8d9f855e85f425691f89fe6bd0318a425ccccbc5dabed2604c609c944e",
+                      "size":  6100
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/falta.png",
+                      "sha256":  "d7b31e06a39a302f290f4989cae7d714cef34edf13c3ca9dd504ca9cab1368ec",
+                      "size":  313
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/frame.png",
+                      "sha256":  "0c878add747aa4a2599878324262321ed14231a43e4510f39a5c91aa35c3d5a6",
+                      "size":  15255
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/frame-dark.png",
+                      "sha256":  "51c0869e31b10f790d6cff57c2497cc97b97e8922b7f51eb3eba971dc9e8ecc2",
+                      "size":  6984
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/header.png",
+                      "sha256":  "14d724a3414ccc891b6887f8817bf21c60469176278a658d143867f83e49987a",
+                      "size":  2880
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/hpoints.png",
+                      "sha256":  "5646466f37175955be89f0caed7881a667d1e904124632bb2d1569da51efa92c",
+                      "size":  318
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/icon-goldcoin.png",
+                      "sha256":  "c21b0a644c8291095f2f12abc01e64c6ebee7a9e09835dbd39222ebfcd81f1f7",
+                      "size":  199
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/ok.png",
+                      "sha256":  "9bc2da294593d8889785537e3fa5edd895892a1af884c702d9fed2b90cc7ffff",
+                      "size":  338
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/slot.png",
+                      "sha256":  "95aaaa99253752d480598d0007a7cff7636c5bdb2a63fc60855c02fbc1e7ed99",
+                      "size":  152
+                  },
+                  {
+                      "path":  "bin/valdraken/reset/valor.png",
+                      "sha256":  "102d952349ef0f4e89aafb01a36d01619aa7d86ed05790bd64182dff887fd762",
+                      "size":  143
                   },
                   {
                       "path":  "bin/valdraken/Ressonancia.qml",
-                      "sha256":  "f5375a3e6d97d3a39bacb2f050173124b7d2f9a0b6c4046b2206d153e3e1c1dd",
-                      "size":  39743
+                      "sha256":  "de60c60c6650c89b453be34dbccee551d3b3a217472ac7bbb7ac8b6fb2c9e93d",
+                      "size":  39995
                   },
                   {
                       "path":  "bin/valdraken/ressonancia/bastiao.png",
@@ -50771,6 +50991,11 @@
                       "path":  "bin/valdraken/ressonancia/trocar.png",
                       "sha256":  "d3ac13af115f544a32d0f7704009e09f7a02a2b6592290f7ceedd5e5e2b60e6d",
                       "size":  10556
+                  },
+                  {
+                      "path":  "bin/valdraken/Tasks.qml",
+                      "sha256":  "01f51d9ae43792782538ff4cd28079204cb5f58204569c010d8e3859d39664ae",
+                      "size":  31363
                   },
                   {
                       "path":  "conf/config.ini",
