@@ -9,6 +9,9 @@ import "qrc:/qt/qml/qmlcomponents/qml/"
 // Leitura: <loginWebService>?central=<nome> devolve o JSON da tabela valdraken_central (o mesmo do opcode 229 do OTC):
 //   { v=1, sq, fav=[ids], pg, t, ab=[{k,n}], at, hd, bl=[blocos], rd, r={ok,t} }
 //   blocos: lista {h, r=[{ic,n,v,c,d,a,an}]} | texto {h, tx} | chaves {h, r=[{k,n,d,on,a}]} | botoes {h, r=[{n,a,c}]}
+//     | placar {h, r=[{n,v,c,d}]} (colunas) | entrada {h, ph, a, an} (10/12/2026, Arena PvP)
+// Entrada no Global: o client manda TODO o teclado para a caixa do chat (testado no Meus bonus), entao o campo da
+// pagina so ESPELHA o que esta escrito na caixa do chat (Chat.currentChatInput); o botao le, limpa a caixa e envia.
 // Escrita (chat, pelo chatController.sendKeyword): "!central q ola" | "!central q fav a,b,c" | "!central q pg <pg> <aba>"
 //   | "!central q ac <pg> <aba> <acao> <arg>". Depois de cada pedido le o JSON ate o "sq" subir.
 // Abas Bonus (Bonus ativo + Meus bonus) e Forja (Craft + Legendary Tier + Imbue): uma fileira presa em cima da janela
@@ -21,6 +24,7 @@ Item {
   property var mods: ({})          // { bonus, mybonus, resso, craft, legendary, imbue } = Loaders do PovTimer
   property string base: ""
   property var chatCtl: null
+  property QtObject chatItem: null   // o Chat do jogo (objectName "chat"): currentChatInput = texto da caixa
   property var fav: []
   property var dados: null         // ultima pagina recebida
   property int sq: 0
@@ -50,7 +54,7 @@ Item {
     { id: "prefs", n: "Preferências", d: "Auto Loot, Auto Bank e outras opções", cat: 0, pg: "prefs" },
     { id: "bot", n: "Bot", d: "O assistente do client OTC", cat: 0, so: "otc" },
     { id: "forja", n: "Forja", d: "Craft, Legendary Tier e Imbue", cat: 1, mod: "craft" },
-    { id: "exercise", n: "Recompensa de exercise", d: "Escolher a arma de exercise", cat: 1, cmd: "!exercise" },
+    { id: "exercise", n: "Recompensa de exercise", d: "Escolher a arma de exercise", cat: 1, pg: "exercise" },
     { id: "mountdoll", n: "Dolls", d: "Mount doll e addon doll, com imagem", cat: 1, pg: "dolls" },
     { id: "tiers", n: "Meu Legendary Tier", d: "Total e bônus de cada peça equipada", cat: 1, pg: "tiers" },
     { id: "mapfinder", n: "Map Finder", d: "Hunts por level (no client OTC)", cat: 2, so: "otc" },
@@ -60,7 +64,8 @@ Item {
     { id: "task", n: "Task Board", d: "Bounty e Weekly (no client OTC)", cat: 2, so: "otc" },
     { id: "tasks", n: "Tasks de kill", d: "Progresso, recompensas e aceitar as tasks de kill", cat: 2, cmd: "!task", limpo: "tasks" },
     { id: "guild", n: "Guild", d: "Glória, domínio, selos e facção", cat: 3, pg: "guild" },
-    { id: "desafios", n: "Desafios", d: "Tower, escada dos dragões e Arena", cat: 3, pg: "desafios" },
+    { id: "desafios", n: "Desafios", d: "Tower e escada dos dragões", cat: 3, pg: "desafios" },
+    { id: "arena", n: "Arena PvP", d: "Desafiar pelo nome, fila e ranking", cat: 3, pg: "arena" },
     { id: "passe", n: "Battle Pass", d: "Desafios da season (no client OTC)", cat: 3, so: "otc" },
     { id: "livecoins", n: "Live Coins", d: "Moedas da Twitch", cat: 3, cmd: "!livecoins" }
   ]
@@ -108,8 +113,30 @@ Item {
     return null;
   }
 
+  function acharChatItem(item, fundo) {
+    if (!item || fundo > 60) return null;
+    if (item.objectName === "chat") return item;
+    var filhos = item.children || [];
+    for (var i = 0; i < filhos.length; i++) {
+      var r = acharChatItem(filhos[i], fundo + 1);
+      if (r) return r;
+    }
+    return null;
+  }
+  // texto que esta na caixa do chat agora (espelhado no campo "entrada")
+  readonly property string textoChat: chatItem ? String(chatItem.currentChatInput || "") : ""
+  function enviarEntrada(a) {
+    if (!chatItem && win) chatItem = acharChatItem(win.contentItem, 0);
+    var t = chatItem ? String(chatItem.currentChatInput || "") : "";
+    t = t.replace(/[:|]/g, "").replace(/^\s+|\s+$/g, "");
+    if (t.length === 0) { aviso = "Escreva o nome do rival na caixa do chat (sem apertar Enter) e clique de novo."; return; }
+    chatItem.currentChatInput = "";
+    agir(a + "|" + t);
+  }
+
   function comando(txt) {
     if (!chatCtl && win) chatCtl = acharChat(win.contentItem, 0);
+    if (!chatItem && win) chatItem = acharChatItem(win.contentItem, 0);
     if (chatCtl && typeof chatCtl.sendKeyword === "function") {
       chatCtl.sendKeyword(txt);
       return true;
@@ -369,6 +396,8 @@ Item {
       else if (b.ty === "lista") { var r = lista(b.r); for (var j = 0; j < r.length; j++) out.push({ t: "lista", e: r[j] }); }
       else if (b.ty === "chaves") { var k = lista(b.r); for (var j2 = 0; j2 < k.length; j2++) out.push({ t: "chave", e: k[j2] }); }
       else if (b.ty === "botoes") out.push({ t: "botoes", r: lista(b.r) });
+      else if (b.ty === "placar") out.push({ t: "placar", r: lista(b.r) });
+      else if (b.ty === "entrada") out.push({ t: "entrada", e: b });
     }
     return out;
   }
@@ -571,6 +600,7 @@ Item {
                   readonly property string tipo: modelData.t
                   width: coluna.width
                   height: tipo === "titulo" ? 18 : tipo === "texto" ? tx.implicitHeight + 4 : tipo === "botoes" ? 26
+                        : tipo === "placar" ? 54 : tipo === "entrada" ? 26
                         : tipo === "chave" ? 34 : Math.max(Number(ln.e.lk) > 0 ? 40 : 0, ln.e.d ? 22 + dsc.implicitHeight + 2 : 24)
                   // titulo de bloco
                   TibiaText { visible: ln.tipo === "titulo"; x: 2; y: 3; text: ln.modelData.tx || ""; color: raiz.cinza; font.bold: true }
@@ -631,6 +661,51 @@ Item {
                     TibiaText { x: 28; y: 4; text: ln.e.n || ""; color: ln.e.on ? raiz.verde : raiz.branco; font.bold: true }
                     TibiaText { x: 28; y: 18; width: parent.width - 36; elide: Text.ElideRight; text: ln.e.d || ""; color: "#8f8f8f" }
                     MouseArea { anchors.fill: parent; enabled: !!ln.e.a; onClicked: raiz.agir(ln.e.a) }
+                  }
+                  // placar em colunas (Arena PvP)
+                  Row {
+                    visible: ln.tipo === "placar"
+                    y: 2; spacing: 4
+                    Repeater {
+                      model: ln.tipo === "placar" ? ln.modelData.r : []
+                      delegate: Item {
+                        required property var modelData
+                        readonly property int n: Math.max(1, ln.tipo === "placar" ? ln.modelData.r.length : 1)
+                        width: Math.floor((ln.width - 4 * (n - 1)) / n); height: 50
+                        Moldura { anchors.fill: parent; source: raiz.img("frame-dark") }
+                        TibiaText { y: 4; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.n || ""; color: raiz.cinza }
+                        TibiaText {
+                          y: 17; width: parent.width; horizontalAlignment: Text.AlignHCenter
+                          text: modelData.v || ""; font.bold: true; font.pixelSize: 15
+                          color: raiz.cores[modelData.c] || "#f4f4f4"
+                        }
+                        TibiaText { y: 35; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: modelData.d || ""; color: "#8f8f8f" }
+                      }
+                    }
+                  }
+                  // campo (espelho da caixa do chat) + botao (Arena PvP: nome do rival)
+                  Item {
+                    anchors.fill: parent
+                    visible: ln.tipo === "entrada"
+                    Item {
+                      id: campoEnt
+                      x: 0; y: 2; width: parent.width - btEnt.width - 10; height: 22
+                      Moldura { anchors.fill: parent; source: raiz.img("frame-dark") }
+                      TibiaText {
+                        x: 6; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 12; elide: Text.ElideRight
+                        text: raiz.textoChat.length > 0 ? raiz.textoChat : "escreva o nome na caixa do chat (sem Enter)"
+                        color: raiz.textoChat.length > 0 ? raiz.branco : "#707070"
+                      }
+                    }
+                    Cinza {
+                      id: btEnt
+                      anchors { right: parent.right; rightMargin: 4 }
+                      y: 2; height: 22
+                      width: Math.max(90, String(ln.e.an || "").length * 7 + 18)
+                      texto: ln.e.an || "Ok"
+                      cor: raiz.dourado
+                      onClicado: raiz.enviarEntrada(ln.e.a || "")
+                    }
                   }
                   // fileira de botoes
                   Row {

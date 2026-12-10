@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.33",
-    "generated":  "2026-12-10T14:10:26-03:00",
-    "count":  11121,
+    "version":  "15.30.34",
+    "generated":  "2026-12-10T16:46:18-03:00",
+    "count":  11122,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50534,13 +50534,18 @@
                   },
                   {
                       "path":  "bin/valdraken/Central.qml",
-                      "sha256":  "9543b5f387dd6315b401040ed784a8fdbd6a32b76f9e8d7a49392c08631bdd6c",
-                      "size":  36512
+                      "sha256":  "f8e9cf3cbbec2962d24951ceb06b1e7153bd0381d2ed7c67dbe6b03bb751126b",
+                      "size":  40868
                   },
                   {
                       "path":  "bin/valdraken/central/agenda.png",
                       "sha256":  "08bd838c31ef8aef306dad7b0fe7c8c460b58a776417e69b5660aa3c9b922700",
                       "size":  1101
+                  },
+                  {
+                      "path":  "bin/valdraken/central/arena.png",
+                      "sha256":  "80af049c1c72a7d555a4281322598387f42d58a382634601815e717e89672988",
+                      "size":  1482
                   },
                   {
                       "path":  "bin/valdraken/central/bonus.png",
