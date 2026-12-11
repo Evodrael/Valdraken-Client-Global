@@ -1,7 +1,7 @@
 {
     "version":  "15.30.36",
-    "generated":  "2026-12-11T12:01:54-03:00",
-    "count":  11124,
+    "generated":  "2026-12-11T12:09:18-03:00",
+    "count":  11128,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50544,8 +50544,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Central.qml",
-                      "sha256":  "f8e9cf3cbbec2962d24951ceb06b1e7153bd0381d2ed7c67dbe6b03bb751126b",
-                      "size":  40868
+                      "sha256":  "1f7f091cefe45be918344f2493a744ae93a54c499faafce88ed6fcc4a6245afb",
+                      "size":  54441
                   },
                   {
                       "path":  "bin/valdraken/central/agenda.png",
@@ -50568,6 +50568,16 @@
                       "size":  1080
                   },
                   {
+                      "path":  "bin/valdraken/central/button-gold.png",
+                      "sha256":  "493af7dae1674e310de26eef10fe2a5b2fdb011273567cfebd0268835277ff4d",
+                      "size":  1750
+                  },
+                  {
+                      "path":  "bin/valdraken/central/button-green-up.png",
+                      "sha256":  "34b2541bec019ab95199a34f0a77791c3a3505a00f03d92790e782960848b3cd",
+                      "size":  5251
+                  },
+                  {
                       "path":  "bin/valdraken/central/button-grey-down.png",
                       "sha256":  "e08cb650fa8dcdf64570d896592dff321b0f440243ab798043d0007672e990ff",
                       "size":  5883
@@ -50586,6 +50596,11 @@
                       "path":  "bin/valdraken/central/checkbox.png",
                       "sha256":  "784583a3b969131b47e9a6b0705708fe64417c9f3f83651f7ade7ab47f03ccbd",
                       "size":  3306
+                  },
+                  {
+                      "path":  "bin/valdraken/central/coin.png",
+                      "sha256":  "5aa1e86518912741741db7798acd74a7ce3410c8c6158bad1dfc6f1aa90499a9",
+                      "size":  274
                   },
                   {
                       "path":  "bin/valdraken/central/commands.png",
@@ -50661,6 +50676,11 @@
                       "path":  "bin/valdraken/central/npcs.png",
                       "sha256":  "eb30b045adf3eaf49d4d98062788d77b641b7a8f308f89eefde5f418871f9a1a",
                       "size":  1060
+                  },
+                  {
+                      "path":  "bin/valdraken/central/ofertas.png",
+                      "sha256":  "c8d5d3c3cb21acdd85a0d45ee1a93fd5214264aec291ed89c7d6659d87309886",
+                      "size":  1379
                   },
                   {
                       "path":  "bin/valdraken/central/passe.png",

@@ -48,6 +48,7 @@ Item {
   // ---------------------------------------------------------------- catalogo (o mesmo do OTC; so = "otc": so no OTC)
   readonly property var categorias: ["Personagem", "Equipamento", "Mundo", "Social e eventos"]
   readonly property var modulos: [
+    { id: "ofertas", n: "Ofertas exclusivas", d: "3 ofertas da Store só para você, das 18h às 6h", cat: 3, pg: "ofertas" },
     { id: "reset", n: "Reset", d: "Requisitos do próximo reset e resetar", cat: 0, cmd: "!reset", limpo: "reset" },
     { id: "bonus", n: "Bônus", d: "Bônus ativo e bônus das coleções", cat: 0, mod: "bonus" },
     { id: "resso", n: "Ressonância", d: "Aprimorar a spell despertada", cat: 0, mod: "resso" },
@@ -398,9 +399,69 @@ Item {
       else if (b.ty === "botoes") out.push({ t: "botoes", r: lista(b.r) });
       else if (b.ty === "placar") out.push({ t: "placar", r: lista(b.r) });
       else if (b.ty === "entrada") out.push({ t: "entrada", e: b });
+      else if (b.ty === "ofertas") out.push({ t: "ofertas", r: lista(b.r) });
     }
     return out;
   }
+
+  // ---------------------------------------------------------------- ofertas exclusivas (11/12/2026)
+  // bloco { ty:"ofertas", s:<segundos ate fechar>, r:[{n,lk,la,ic,p0,p,pc,a,an,st,d}] }: faixa com a contagem + 3 cartas
+  property real fimOfertas: 0      // em segundos (Date.now()/1000) quando a janela das ofertas fecha
+  property real agoraS: Date.now() / 1000
+  property real saldoOfertas: -1   // "sd" do bloco (Layout A); -1 = servidor antigo, sem saldo na faixa
+  property bool modoOfertas: false // pagina com bloco de ofertas: esconde cabecalho/rodape e o bloco ocupa a moldura
+  onDadosChanged: {
+    var bl = dados ? lista(dados.bl) : [];
+    for (var i = 0; i < bl.length; i++)
+      if (bl[i].ty === "ofertas") {
+        fimOfertas = Date.now() / 1000 + Number(bl[i].s || 0); agoraS = Date.now() / 1000;
+        saldoOfertas = bl[i].sd === undefined ? -1 : Number(bl[i].sd);
+        modoOfertas = true;
+        return;
+      }
+    fimOfertas = 0; saldoOfertas = -1; modoOfertas = false;
+  }
+  // cor da roupa (indice 0..132 da paleta HSI do Tibia) -> "#rrggbb" (copiada do Tasks.qml)
+  function corRoupa(c) {
+    c = Number(c) || 0;
+    if (c >= 133) c = 0;
+    var l1 = 0, l2 = 0, l3 = 0;
+    if (c % 19 !== 0) {
+      l1 = (c % 19) / 18.0;
+      var g = Math.floor(c / 19);
+      var t2 = [0.25, 0.25, 0.5, 0.667, 1, 1, 1], t3 = [1, 0.75, 0.75, 0.75, 1, 0.75, 0.5];
+      l2 = t2[g]; l3 = t3[g];
+    } else {
+      l3 = 1 - Math.floor(c / 19) / 7;
+    }
+    var r = 0, gr = 0, b = 0;
+    if (l3 === 0) return "#000000";
+    if (l2 === 0) { r = gr = b = l3; }
+    else if (l1 < 1 / 6) { r = l3; b = l3 * (1 - l2); gr = b + (l3 - b) * 6 * l1; }
+    else if (l1 < 2 / 6) { gr = l3; b = l3 * (1 - l2); r = gr - (l3 - b) * (6 * l1 - 1); }
+    else if (l1 < 3 / 6) { gr = l3; r = l3 * (1 - l2); b = r + (l3 - r) * (6 * l1 - 2); }
+    else if (l1 < 4 / 6) { b = l3; r = l3 * (1 - l2); gr = b - (l3 - r) * (6 * l1 - 3); }
+    else if (l1 < 5 / 6) { b = l3; gr = l3 * (1 - l2); r = gr + (l3 - gr) * (6 * l1 - 4); }
+    else { r = l3; gr = l3 * (1 - l2); b = r - (l3 - gr) * (6 * l1 - 5); }
+    var h = function(v) { var s = Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16); return s.length < 2 ? "0" + s : s; };
+    return "#" + h(r) + h(gr) + h(b);
+  }
+  function milhar(v) {
+    var s = String(Math.floor(Number(v) || 0)), out = "";
+    while (s.length > 3) { out = "." + s.slice(-3) + out; s = s.slice(0, -3); }
+    return s + out;
+  }
+  Timer {
+    interval: 1000; repeat: true
+    running: raiz.aberto && raiz.fimOfertas > 0
+    onTriggered: raiz.agoraS = Date.now() / 1000
+  }
+  function hms(s) {
+    s = Math.max(0, Math.floor(s));
+    function d2(n) { return (n < 10 ? "0" : "") + n }
+    return d2(Math.floor(s / 3600)) + ":" + d2(Math.floor(s % 3600 / 60)) + ":" + d2(s % 60);
+  }
+  readonly property bool ofertasEncerradas: fimOfertas > 0 && agoraS >= fimOfertas
 
   // ---------------------------------------------------------------- abertura limpa (10/12/2026)
   // No Global os modulos so falam com o servidor pelo chat, e alguns respondem por uma ModalWindow nativa que o
@@ -576,11 +637,12 @@ Item {
         }
         TibiaText {
           y: 54; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+          visible: !raiz.modoOfertas
           text: parent.d ? parent.d.hd || "" : ""; color: raiz.cinza
         }
         Item {
           id: moldura
-          x: 0; y: 72; width: parent.width; height: parent.height - 72 - 52
+          x: 0; y: raiz.modoOfertas ? 54 : 72; width: parent.width; height: parent.height - y - 52
           Moldura { anchors.fill: parent; source: raiz.img("frame") }
           Flickable {
             id: fl
@@ -600,7 +662,7 @@ Item {
                   readonly property string tipo: modelData.t
                   width: coluna.width
                   height: tipo === "titulo" ? 18 : tipo === "texto" ? tx.implicitHeight + 4 : tipo === "botoes" ? 26
-                        : tipo === "placar" ? 54 : tipo === "entrada" ? 26
+                        : tipo === "placar" ? 54 : tipo === "entrada" ? 26 : tipo === "ofertas" ? Math.max(380, fl.height - 2)
                         : tipo === "chave" ? 34 : Math.max(Number(ln.e.lk) > 0 ? 40 : 0, ln.e.d ? 22 + dsc.implicitHeight + 2 : 24)
                   // titulo de bloco
                   TibiaText { visible: ln.tipo === "titulo"; x: 2; y: 3; text: ln.modelData.tx || ""; color: raiz.cinza; font.bold: true }
@@ -707,6 +769,153 @@ Item {
                       onClicado: raiz.enviarEntrada(ln.e.a || "")
                     }
                   }
+                  // ofertas exclusivas, Layout A (aprovado 11/12/2026): faixa com relogio + saldo, 3 vitrines altas
+                  // que dividem a largura e esticam na altura da moldura, e a nota no fim
+                  Item {
+                    anchors.fill: parent
+                    visible: ln.tipo === "ofertas"
+                    Rectangle {
+                      id: faixaOf
+                      x: 0; y: 0; width: parent.width; height: 34
+                      color: "#608a5a14"
+                      Moldura { anchors.fill: parent; source: raiz.img("frame-dark") }
+                      Row {
+                        x: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 6
+                        TibiaText {
+                          anchors.verticalCenter: parent.verticalCenter
+                          text: raiz.ofertasEncerradas ? "Ofertas encerradas." : "Terminam em"; color: raiz.cinza
+                        }
+                        TibiaText {
+                          anchors.verticalCenter: parent.verticalCenter
+                          text: raiz.ofertasEncerradas ? "Novas às 18h" : raiz.hms(raiz.fimOfertas - raiz.agoraS)
+                          color: raiz.ofertasEncerradas ? raiz.cinza : raiz.dourado; font.bold: true; font.pixelSize: 13
+                        }
+                      }
+                      Row {
+                        visible: raiz.saldoOfertas >= 0
+                        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        spacing: 5
+                        TibiaText { anchors.verticalCenter: parent.verticalCenter; text: "Saldo"; color: raiz.cinza }
+                        TibiaText { anchors.verticalCenter: parent.verticalCenter; text: raiz.milhar(raiz.saldoOfertas); color: raiz.branco; font.bold: true }
+                        Image { anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; source: raiz.img("coin"); smooth: false }
+                      }
+                    }
+                    TibiaText {
+                      id: notaOf
+                      x: 0; y: parent.height - 14; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+                      text: raiz.dados ? raiz.dados.hd || "" : ""; color: "#8f8f8f"
+                    }
+                    Row {
+                      y: faixaOf.height + 8; spacing: 8
+                      Repeater {
+                        model: ln.tipo === "ofertas" ? ln.modelData.r : []
+                        delegate: Item {
+                          id: carta
+                          required property var modelData
+                          readonly property var o: modelData
+                          readonly property int n: Math.max(1, ln.tipo === "ofertas" ? ln.modelData.r.length : 1)
+                          readonly property bool vendida: !carta.o.a
+                          // altura que sobra para a vitrine: topo 52 + bonus 50 + preco/economia/botao 83 + folga 8
+                          readonly property int hv: Math.max(110, Math.min(230, height - 52 - 50 - 83 - 8))
+                          readonly property int lado: Math.min(192, hv - 8, width - 28)
+                          width: Math.floor((ln.width - 8 * (n - 1)) / n)
+                          height: ln.height - faixaOf.height - 8 - 6 - 14
+                          Moldura { anchors.fill: parent; source: raiz.img("frame-dark") }
+                          TibiaText {
+                            x: 6; y: 10; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+                            text: carta.o.n || ""; color: raiz.dourado; font.bold: true; font.pixelSize: 13
+                          }
+                          TibiaText {
+                            x: 6; y: 30; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+                            text: carta.o.d || ""; color: raiz.cinza
+                          }
+                          // vitrine: o item em tamanho dobrado e o selo do desconto no canto
+                          Rectangle {
+                            id: vit
+                            width: Math.min(216, carta.width - 20); height: carta.hv
+                            x: Math.round((carta.width - width) / 2); y: 52
+                            color: "#70000000"
+                            opacity: carta.vendida ? 0.5 : 1
+                            Moldura { anchors.fill: parent; source: raiz.img("frame") }
+                            // o desenhista do client nao amplia sozinho: desenha em 96 (centralizado pelo shrinkToFit) e aumenta por scale
+                            OutfitAppearanceInstanceRenderer {
+                              anchors.centerIn: parent; width: 96; height: 96
+                              // o client ancora a figura no canto de baixo a direita (como no mapa): puxa para o centro
+                              anchors.horizontalCenterOffset: -38 * scale; anchors.verticalCenterOffset: -32 * scale
+                              scale: carta.lado / 80; smooth: false
+                              visible: Number(carta.o.lk) > 0
+                              outfitId: visible ? Number(carta.o.lk) : 0
+                              showNoOutfitImage: false; shrinkToFit: true
+                              headColor: raiz.corRoupa(78); torsoColor: raiz.corRoupa(69); legsColor: raiz.corRoupa(58); detailColor: raiz.corRoupa(76)
+                            }
+                            ScalableObjectDisplay {
+                              readonly property real esc: Math.min(4, carta.lado / 32)
+                              anchors.centerIn: parent; width: 32 * esc; height: 32 * esc
+                              visible: !(Number(carta.o.lk) > 0) && Number(carta.o.ic) > 0
+                              showBackground: false; scaleFactor: esc; animated: true
+                              typeid: visible ? Number(carta.o.ic) : 0
+                            }
+                          }
+                          Rectangle {
+                            x: vit.x + 6; y: vit.y + 6; width: 46; height: 20; color: "#1e4a14"
+                            TibiaText { anchors.centerIn: parent; text: "-" + (carta.o.pc || 0) + "%"; color: raiz.verde; font.bold: true; font.pixelSize: 13 }
+                          }
+                          TibiaText {
+                            x: 10; y: vit.y + vit.height + 8; width: parent.width - 20; height: 42
+                            horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight
+                            text: carta.o.b || ""; color: raiz.verde
+                          }
+                          // preco: cheio riscado, com desconto grande em dourado, e a economia
+                          Row {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: parent.height - 83; height: 20; spacing: 10
+                            TibiaText {
+                              anchors.bottom: parent.bottom; anchors.bottomMargin: 1
+                              text: raiz.milhar(carta.o.p0); color: "#c07070"
+                              Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 1; color: raiz.vermelho }
+                            }
+                            Row {
+                              anchors.bottom: parent.bottom; spacing: 5
+                              TibiaText { text: raiz.milhar(carta.o.p); color: raiz.dourado; font.bold: true; font.pixelSize: 16 }
+                              Image { anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; source: raiz.img("coin"); smooth: false }
+                            }
+                          }
+                          TibiaText {
+                            x: 6; y: parent.height - 60; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter
+                            visible: Number(carta.o.p0) > Number(carta.o.p)
+                            text: "economia de " + raiz.milhar(Number(carta.o.p0) - Number(carta.o.p)) + " coins"
+                            color: raiz.cinza; font.pixelSize: 10
+                          }
+                          // comprar: botao verde da Store; armado (esperando Confirmar) fica dourado
+                          BorderImage {
+                            id: btOf
+                            visible: !carta.vendida
+                            readonly property bool armado: carta.o.st === "arm"
+                            readonly property bool ativo: !raiz.ofertasEncerradas
+                            x: 10; y: parent.height - 40; width: parent.width - 20; height: 30
+                            source: raiz.img(armado ? "button-gold" : "button-green-up")
+                            border { left: 2; top: 2; right: 2; bottom: 2 }
+                            opacity: ativo ? (maOf.pressed ? 0.8 : 1) : 0.45
+                            TibiaText {
+                              anchors.centerIn: parent
+                              anchors.horizontalCenterOffset: maOf.pressed ? 1 : 0; anchors.verticalCenterOffset: maOf.pressed ? 1 : 0
+                              text: carta.o.an || "Comprar"; font.bold: true; font.pixelSize: 13
+                              color: btOf.armado ? "#2a1d00" : "#e8f5dc"
+                            }
+                            MouseArea { id: maOf; anchors.fill: parent; enabled: btOf.ativo && btOf.visible; onClicked: raiz.agir(carta.o.a) }
+                          }
+                          TibiaText {
+                            visible: carta.vendida
+                            x: 0; y: parent.height - 40; width: parent.width; height: 30
+                            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                            font.bold: true; font.pixelSize: 13
+                            text: carta.o.st === "ok" ? "Comprada!" : (carta.o.st === "tem" ? "Você já tem" : "Indisponível")
+                            color: carta.o.st === "ok" ? raiz.verde : raiz.cinza
+                          }
+                        }
+                      }
+                    }
+                  }
                   // fileira de botoes
                   Row {
                     visible: ln.tipo === "botoes"
@@ -740,6 +949,7 @@ Item {
         TibiaText {
           y: parent.height - 32; width: parent.width - 80; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
           horizontalAlignment: Text.AlignHCenter
+          visible: !raiz.modoOfertas
           text: parent.d ? parent.d.rd || "" : ""; color: "#7f7f7f"
         }
       }
