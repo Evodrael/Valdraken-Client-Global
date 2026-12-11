@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.34",
-    "generated":  "2026-12-10T16:46:18-03:00",
-    "count":  11122,
+    "version":  "15.30.35",
+    "generated":  "2026-12-10T22:35:15-03:00",
+    "count":  11123,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -49,9 +49,9 @@
                       "size":  64
                   },
                   {
-                      "path":  "assets/appearances-8d8d4881f200d99d3649ec9d59c67e04daffff6676a354d62d57f39f1965d044.dat",
-                      "sha256":  "8d8d4881f200d99d3649ec9d59c67e04daffff6676a354d62d57f39f1965d044",
-                      "size":  5992145
+                      "path":  "assets/appearances-b6f4d4266b09327e66008c2e68af5f334c573c4f1f48c4a9fc9fe10f857e0b66.dat",
+                      "sha256":  "b6f4d4266b09327e66008c2e68af5f334c573c4f1f48c4a9fc9fe10f857e0b66",
+                      "size":  5993918
                   },
                   {
                       "path":  "assets/backdrop_map-480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4.jpg",
@@ -60,8 +60,8 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "1285612fd1cad0b22159112c619e955e05946830ec918d5439dd5c077dcba3e7",
-                      "size":  1527769
+                      "sha256":  "fbde9a7e6b096c2e1df86f656d36c7f67503ac9b3fc3cf7189d19e931fffb264",
+                      "size":  1527989
                   },
                   {
                       "path":  "assets/map-9659e863947ccbb026784b5f617c21ed97ab2e1493f7333c74f222f7c115b14c.dat",
@@ -6762,6 +6762,11 @@
                       "path":  "assets/sprites-0e7d3b86b2e020c625f8c132230ce0153e07ac814f62a58970b331d0517c967e.bmp.lzma",
                       "sha256":  "63fdea7d40348045187acdd2666684d68d6f915b72a0561e91bd67d107dca81e",
                       "size":  18909
+                  },
+                  {
+                      "path":  "assets/sprites-0e8ab9f6eea741270975a6eb2bb777a813a75fa00df9015edfed3b24d2dcb8fe.bmp.lzma",
+                      "sha256":  "faedfc1801fd40c02d64a857d10a5d783d509c8784da6bd209bb1c7346dfd7bd",
+                      "size":  2464
                   },
                   {
                       "path":  "assets/sprites-0e91a234fc7ee19c9d896b30288e7ebb20948d68b39aee3402378acc18810368.bmp.lzma",
@@ -50714,8 +50719,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Imbue.qml",
-                      "sha256":  "691e82566fbbc499564e723c30bb6b72345876c7e6b83bb201ebe27270169472",
-                      "size":  21628
+                      "sha256":  "9923bc42d70de3fe8f6756f1cd7f2888ee91b082c9395aa74f3b53ea05c10dff",
+                      "size":  23129
                   },
                   {
                       "path":  "bin/valdraken/imbue/button-grey-down.png",

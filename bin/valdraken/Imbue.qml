@@ -11,7 +11,9 @@ import "qrc:/qt/qml/qmlcomponents/qml/"
 // manda a ModalWindow de novo (com r = resultado) e este modulo rele o JSON.
 // Sem resposta (ou numero de linhas diferente de s) a nativa fica, como no client sem o modulo.
 //
-// JSON v1: p pn bk bn c=[{n,d,s=[indices 1-based]}] s=[{i,n,e,k}] r={ok,t,i,q}
+// JSON v1: p pn bk bn c=[{n,d,s=[indices 1-based]}] s=[{i,n,e,k,m}] md=[{n,p}] r={ok,t,i,q}
+// 10/12/2026: seletor "20 horas | 7 dias" (md). Cada pergaminho tem modo m (1 = Powerful, 2 = Valkir) e a
+// categoria mostra so os do modo escolhido. Sem md (servidor antigo): mostra tudo e esconde o seletor.
 Item {
   id: raiz
   width: 0; height: 0
@@ -22,6 +24,7 @@ Item {
   property bool aberto: false
   property int cat: 0                   // categoria (0-based)
   property int sel: -1                  // pergaminho (0-based em d.s = linha da nativa)
+  property int modo: 1                  // 1 = 20 horas (Powerful), 2 = 7 dias (Valkir)
   property var nativo: null
   property var ctrl: null
   property Item placeholder: null
@@ -60,11 +63,17 @@ Item {
   // leitura direta do JSON (modelData do Repeater converte as listas internas)
   function categorias() { return dados ? lista(dados.c) : []; }
   function scrolls() { return dados ? lista(dados.s) : []; }
+  function modos() { return dados ? lista(dados.md) : []; }
+  function temModos() { return modos().length >= 2; }
   function daCategoria(ci) {
     var c = categorias()[ci];
     var out = [];
     if (!c || !c.s) return out;
-    for (var i = 0; i < c.s.length; i++) out.push(Number(c.s[i]) - 1);
+    var s = scrolls(), m = raiz.modo, filtra = temModos();
+    for (var i = 0; i < c.s.length; i++) {
+      var k = Number(c.s[i]) - 1;
+      if (!filtra || (Number(s[k] ? s[k].m : 1) || 1) === m) out.push(k);
+    }
     return out;
   }
   function scroll(i) { var s = scrolls(); return (i >= 0 && i < s.length) ? s[i] : null; }
@@ -212,6 +221,7 @@ Item {
       raiz.esperando = false;
       espera.stop();
       if (raiz.cat < 0 || raiz.cat >= lista(d.c).length) raiz.cat = 0;
+      if (raiz.modo < 1 || raiz.modo > Math.max(1, lista(d.md).length)) raiz.modo = 1;
       if (raiz.daCategoria(raiz.cat).indexOf(raiz.sel) < 0) {
         var l = raiz.daCategoria(raiz.cat);
         raiz.sel = l.length > 0 ? l[0] : -1;
@@ -227,6 +237,12 @@ Item {
     devolver(item);
     esperando = false; descartar = false; espera.stop();
     aberto = false; nativo = null; ctrl = null;
+  }
+
+  function escolherModo(m) {
+    modo = m;
+    var l = daCategoria(cat);
+    if (l.indexOf(sel) < 0) sel = l.length > 0 ? l[0] : -1;
   }
 
   function escolherCategoria(ci) {
@@ -325,12 +341,13 @@ Item {
     property bool afundado: false
     property bool ativo: true
     property string texto: ""
+    property color cor: raiz.cinzaCap
     signal clicado()
     source: raiz.img((afundado || ma.pressed) ? "button-grey-down" : "button-grey-up")
     border { left: 1; top: 1; right: 1; bottom: 1 }
     TibiaText {
       anchors.centerIn: parent; anchors.horizontalCenterOffset: ma.pressed ? 1 : 0; anchors.verticalCenterOffset: ma.pressed ? 1 : 0
-      visible: bt.texto !== ""; text: bt.texto; font.bold: true; color: bt.ativo ? raiz.cinzaCap : "#727272"
+      visible: bt.texto !== ""; text: bt.texto; font.bold: true; color: bt.ativo ? bt.cor : "#727272"
     }
     MouseArea { id: ma; anchors.fill: parent; enabled: bt.ativo; onClicked: bt.clicado() }
   }
@@ -377,7 +394,7 @@ Item {
       // ------------------------------------------------ abas das categorias (icone em cima, nome embaixo)
       Row {
         x: 0; y: 0
-        spacing: 4
+        spacing: 2
         Repeater {
           model: raiz.categorias().length
           delegate: Cinza {
@@ -385,7 +402,7 @@ Item {
             required property int index
             readonly property var c: raiz.categorias()[index]
             readonly property var l: raiz.daCategoria(index)
-            width: 98; height: 46
+            width: 120; height: 46
             afundado: raiz.cat === index
             onClicado: raiz.escolherCategoria(aba.index)
             ScalableObjectDisplay {
@@ -407,19 +424,35 @@ Item {
         x: 0; y: 52; width: 608; height: 36
         Moldura { anchors.fill: parent; source: raiz.img("frame") }
         TibiaText {
-          anchors { top: parent.top; topMargin: 3; horizontalCenter: parent.horizontalCenter }
+          x: 10; y: 3; width: 608 - 10 - 170
+          elide: Text.ElideRight
           text: raiz.categorias()[raiz.cat] ? raiz.categorias()[raiz.cat].n : ""; color: raiz.cinzaCap; font.bold: true
         }
         TibiaText {
-          anchors { bottom: parent.bottom; bottomMargin: 4; horizontalCenter: parent.horizontalCenter }
+          x: 10; width: 608 - 10 - 170
+          anchors { bottom: parent.bottom; bottomMargin: 4 }
+          elide: Text.ElideRight
           text: raiz.categorias()[raiz.cat] ? raiz.categorias()[raiz.cat].d : ""; color: raiz.cinza
+        }
+        // seletor 20 horas | 7 dias (o escolhido fica afundado e dourado)
+        Repeater {
+          model: raiz.temModos() ? 2 : 0
+          delegate: Cinza {
+            required property int index
+            readonly property var md: raiz.modos()[index]
+            x: 608 - 6 - 76 - (1 - index) * 80; y: 6; width: 76; height: 24
+            texto: md ? md.n : ""
+            afundado: raiz.modo === index + 1
+            cor: raiz.modo === index + 1 ? raiz.dourado : raiz.cinza
+            onClicado: raiz.escolherModo(index + 1)
+          }
         }
       }
 
       // ------------------------------------------------ lista dos pergaminhos
       Caixa {
         x: 0; y: 94; width: 300; height: 296
-        titulo: "Pergaminhos"
+        titulo: raiz.temModos() && raiz.modos()[raiz.modo - 1] ? "Pergaminhos de " + raiz.modos()[raiz.modo - 1].n : "Pergaminhos"
         Column {
           x: 5; y: 22; width: 290
           spacing: 3
