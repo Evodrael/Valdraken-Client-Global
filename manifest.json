@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.39",
-    "generated":  "2026-12-12T16:45:35-03:00",
-    "count":  11140,
+    "version":  "15.30.40",
+    "generated":  "2026-12-12T17:37:43-03:00",
+    "count":  11141,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -49,9 +49,9 @@
                       "size":  64
                   },
                   {
-                      "path":  "assets/appearances-71cd57dd93c6fc9de3ecdb187ce37cfe1ff7ae91c1b03fe34f3ef7eba2603c1f.dat",
-                      "sha256":  "71cd57dd93c6fc9de3ecdb187ce37cfe1ff7ae91c1b03fe34f3ef7eba2603c1f",
-                      "size":  5994036
+                      "path":  "assets/appearances-0b32b825a4d1c5623697eaa6264ea7daed4743411aad35e79765816ca21a4cee.dat",
+                      "sha256":  "0b32b825a4d1c5623697eaa6264ea7daed4743411aad35e79765816ca21a4cee",
+                      "size":  5994424
                   },
                   {
                       "path":  "assets/backdrop_map-480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4.jpg",
@@ -60,8 +60,8 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "adceb977a75b516359b22040d496eff67652953b7ef10688d0fda74a97f97e4f",
-                      "size":  1528209
+                      "sha256":  "c7934da7623175339814680033309f99a7fbc67ee8936416d6eb9042eddd410d",
+                      "size":  1528429
                   },
                   {
                       "path":  "assets/map-9659e863947ccbb026784b5f617c21ed97ab2e1493f7333c74f222f7c115b14c.dat",
@@ -18272,6 +18272,11 @@
                       "path":  "assets/sprites-5e05922df26db17e9912f7f2bfc351f72b68cb09877a80b300b5769194022d8a.bmp.lzma",
                       "sha256":  "72b51ab1f78e7118038ec83f7c58adc5630712780c7baf884848858907068587",
                       "size":  12996
+                  },
+                  {
+                      "path":  "assets/sprites-5e3b73ea5b1c9cee8b0838600afe4065349a638db9fa7c3b0e8a102268bd1633.bmp.lzma",
+                      "sha256":  "2db9ec5064a1d35ef4efabd4f42c1e1d285ac2d689b131ab3fa3648caba54123",
+                      "size":  2854
                   },
                   {
                       "path":  "assets/sprites-5e3b7e008de5327df45165977cc4fd1e64fd39d55efa4735daacc6930f54ae80.bmp.lzma",
@@ -50653,36 +50658,6 @@
                       "size":  1109
                   },
                   {
-                      "path":  "bin/valdraken/central/header.png",
-                      "sha256":  "14d724a3414ccc891b6887f8817bf21c60469176278a658d143867f83e49987a",
-                      "size":  2880
-                  },
-                  {
-                      "path":  "bin/valdraken/central/livecoins.png",
-                      "sha256":  "697357713e44e21ebaea042fa542cb2c855d667c72cb469ca6afa6436e69a423",
-                      "size":  1074
-                  },
-                  {
-                      "path":  "bin/valdraken/central/mapfinder.png",
-                      "sha256":  "b3f402547650a1c2059c07b6ff0ee870f4c854f72e65fe346827c25c0e52f3a9",
-                      "size":  1396
-                  },
-                  {
-                      "path":  "bin/valdraken/central/mountdoll.png",
-                      "sha256":  "cf7c05122fb8822f9ce5ce27c27f29d30f2670a8a4f4f0b2846c2b1cd84f62bb",
-                      "size":  1093
-                  },
-                  {
-                      "path":  "bin/valdraken/central/npcs.png",
-                      "sha256":  "eb30b045adf3eaf49d4d98062788d77b641b7a8f308f89eefde5f418871f9a1a",
-                      "size":  1060
-                  },
-                  {
-                      "path":  "bin/valdraken/central/ofertas.png",
-                      "sha256":  "c8d5d3c3cb21acdd85a0d45ee1a93fd5214264aec291ed89c7d6659d87309886",
-                      "size":  1379
-                  },
-                  {
                       "path":  "bin/valdraken/central/guild/ajuda.png",
                       "sha256":  "7406a83b84246e7c9ec218ae31225e1e226cba0193fb4a9fbbc3bc236136c0ca",
                       "size":  12197
@@ -50741,6 +50716,36 @@
                       "path":  "bin/valdraken/central/guild/tributo.png",
                       "sha256":  "484a99d08d2feec7ac5c1550f5757a402978087d479ae0721013acb889c876c7",
                       "size":  12016
+                  },
+                  {
+                      "path":  "bin/valdraken/central/header.png",
+                      "sha256":  "14d724a3414ccc891b6887f8817bf21c60469176278a658d143867f83e49987a",
+                      "size":  2880
+                  },
+                  {
+                      "path":  "bin/valdraken/central/livecoins.png",
+                      "sha256":  "697357713e44e21ebaea042fa542cb2c855d667c72cb469ca6afa6436e69a423",
+                      "size":  1074
+                  },
+                  {
+                      "path":  "bin/valdraken/central/mapfinder.png",
+                      "sha256":  "b3f402547650a1c2059c07b6ff0ee870f4c854f72e65fe346827c25c0e52f3a9",
+                      "size":  1396
+                  },
+                  {
+                      "path":  "bin/valdraken/central/mountdoll.png",
+                      "sha256":  "cf7c05122fb8822f9ce5ce27c27f29d30f2670a8a4f4f0b2846c2b1cd84f62bb",
+                      "size":  1093
+                  },
+                  {
+                      "path":  "bin/valdraken/central/npcs.png",
+                      "sha256":  "eb30b045adf3eaf49d4d98062788d77b641b7a8f308f89eefde5f418871f9a1a",
+                      "size":  1060
+                  },
+                  {
+                      "path":  "bin/valdraken/central/ofertas.png",
+                      "sha256":  "c8d5d3c3cb21acdd85a0d45ee1a93fd5214264aec291ed89c7d6659d87309886",
+                      "size":  1379
                   },
                   {
                       "path":  "bin/valdraken/central/passe.png",
