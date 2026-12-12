@@ -204,14 +204,26 @@ Item {
     return null;
   }
 
-  // quem possui vem primeiro; no fim a opcao "nenhuma"
+  // quem possui vem primeiro (12/12/2026: sem a linha "nenhuma"; o "Remover" fica no cartao da vaga)
   function lista(tipo) {
     if (!dados || !dados[tipo]) return [];
     var src = dados[tipo], r = [];
     for (var i = 0; i < src.length; i++) if (src[i].h === 1) r.push(src[i]);
     for (var j = 0; j < src.length; j++) if (src[j].h !== 1) r.push(src[j]);
-    r.push({ k: "", n: vagas[tipo].nenhuma, t: "Deixa a vaga sem bônus.", l: 0, h: 1 });
     return r;
+  }
+
+  // dica da linha sob o mouse (o texto completo do bonus + o que acontece ao clicar)
+  property Item dicaAlvo: null
+  property string dicaTexto: ""
+  function dicaLinha(tipo, e, ativa, sem) {
+    var t = e.n + "\n" + e.t;
+    if (ativa && sem) return t + (tipo === "m" ? "\nSem efeito: a outfit escolhida não permite montaria." : "\nSem efeito: esta mochila não está com você.");
+    if (ativa) return t;
+    if (e.h !== 1) return t + (tipo === "b" ? "\nCarregue esta mochila (equipada ou dentro da mochila) para ativar."
+                                           : "\nVocê ainda não possui esta " + (tipo === "o" ? "outfit." : "montaria."));
+    var w = espera(tipo);
+    return t + (w > 0 ? "\nPode trocar em " + tempo(w) + "." : "\nClique para ativar.");
   }
 
   function espera(tipo) {
@@ -254,9 +266,9 @@ Item {
     if (!dados) return aviso.length ? aviso : "Carregando...";
     var p = [];
     if (aviso.length) p.push(aviso);
-    p.push("Cada vaga dá o bônus de 1 escolha, com qualquer visual. Bônus iguais em vagas diferentes somam (ex.: Dragon Knight + Gloomwurm).");
-    p.push("A mochila precisa estar com você (equipada ou dentro da mochila; no depot não vale). Absorção e imbuement continuam só com ela equipada.");
-    p.push("Cada vaga pode ser trocada a cada " + tempo(dados.esp || 1800) + ". Os bônus por possuir outfits e montarias continuam todos ativos.");
+    p.push("Clique numa linha para ativar. Passe o mouse para ver o bônus completo. Bônus iguais em vagas diferentes somam.");
+    p.push("A mochila precisa estar com você (no depot não vale); absorção e imbuement só com ela equipada.");
+    p.push("Cada vaga troca a cada " + tempo(dados.esp || 1800) + ". Os bônus por possuir outfits e montarias continuam ativos.");
     return p.join("\n");
   }
 
@@ -377,6 +389,17 @@ Item {
             color: vaga.r.c
             elide: Text.ElideRight
           }
+          // 12/12/2026: no lugar da linha "Nenhuma ..." do catalogo
+          TibiaButton {
+            anchors { right: parent.right; top: parent.top; rightMargin: 4; topMargin: 3 }
+            width: 58; height: 16
+            visible: raiz.dados !== null && raiz.dados[vaga.modelData] !== undefined && raiz.escolhido(vaga.modelData) !== 0
+            text: "Remover"
+            tooltipText: "Deixa a vaga sem bônus." + (raiz.espera(vaga.modelData) > 0
+                ? "\nPode trocar em " + raiz.tempo(raiz.espera(vaga.modelData)) + "."
+                : "\nDepois só troca de novo em " + raiz.tempo(raiz.dados ? (raiz.dados.esp || 1800) : 1800) + ".")
+            onClicked: raiz.ativar(vaga.modelData, 0)
+          }
         }
       }
     }
@@ -385,8 +408,7 @@ Item {
       id: colunas
       anchors { left: intro.left; top: faixa.bottom; topMargin: 8 }
       spacing: 12
-      // 12/12/2026: as linhas crescem ate caber a descricao inteira (as montarias de faccao tem 3-4 linhas);
-      // as tres caixas ficam com a altura da coluna mais alta.
+      // 12/12/2026 (proposta C): linhas compactas de 36 px; as tres caixas ficam com a altura da coluna mais alta.
       readonly property real alturaLista: {
         var m = 0;
         for (var i = 0; i < children.length; i++) {
@@ -421,10 +443,11 @@ Item {
                 readonly property bool tem: e.h === 1
                 readonly property bool ativa: raiz.escolhido(tipo) === e.l
                 readonly property bool sem: raiz.semEfeito(tipo, e)
+                readonly property bool clicavel: tem && !ativa
                 width: parent.width
-                height: Math.max(56, titulo.y + titulo.height + 1 + textoLinha.implicitHeight + 5)
+                height: 36
                 borda: ativa ? (sem ? "#90ff9c6b" : "#b08fd16a") : "#30ffffff"
-                fundo: ativa ? (sem ? "#903a1c0c" : "#901c3a10") : "#70000000"
+                fundo: ativa ? (sem ? "#903a1c0c" : "#901c3a10") : (clicavel && maLinha.containsMouse ? "#18ffffff" : "#70000000")
 
                 Item {
                   anchors.fill: parent
@@ -432,36 +455,41 @@ Item {
 
                   Figura {
                     id: previa
-                    x: 2; anchors.verticalCenter: parent.verticalCenter
+                    x: 2; width: 34; height: 34
+                    anchors.verticalCenter: parent.verticalCenter
                     tipo: linha.tipo; l: linha.e.l || 0
                   }
                   TibiaText {
                     id: titulo
-                    anchors { left: parent.left; right: acao.left; top: parent.top; leftMargin: linha.e.l ? 50 : 8; rightMargin: 4; topMargin: 4 }
+                    anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 40; rightMargin: 6; topMargin: 4 }
                     text: linha.e.n || ""
                     color: raiz.dourado
                     elide: Text.ElideRight
                   }
                   TibiaText {
+                    id: estadoLinha
+                    anchors { right: parent.right; top: titulo.bottom; rightMargin: 6; topMargin: 2 }
+                    text: linha.ativa ? (linha.sem ? "Sem efeito" : "Ativa") : (linha.tem ? "" : (linha.tipo === "b" ? "Não está" : "Não tem"))
+                    color: linha.ativa ? (linha.sem ? raiz.laranja : raiz.verde) : raiz.descricao
+                  }
+                  TibiaText {
                     id: textoLinha
-                    anchors { left: titulo.left; right: titulo.right; top: titulo.bottom; topMargin: 1 }
-                    text: linha.e.t || ""
-                    color: raiz.descricao
-                    wrapMode: Text.WordWrap
-                    elide: Text.ElideNone
+                    anchors { left: titulo.left; right: estadoLinha.left; top: titulo.bottom; topMargin: 2; rightMargin: 6 }
+                    text: (linha.e.c && linha.e.c.length) ? linha.e.c : (linha.e.t || "")
+                    color: raiz.verde
+                    elide: Text.ElideRight
                   }
-                  TibiaButton {
-                    id: acao
-                    anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 5 }
-                    width: 70; height: 20
-                    enabled: linha.tem && !linha.ativa
-                    text: linha.ativa ? (linha.sem ? "Sem efeito" : "Ativa")
-                        : (linha.tem ? "Ativar" : (linha.tipo === "b" ? "Não está" : "Não tem"))
-                    tooltipText: !linha.tem ? (linha.tipo === "b" ? "Carregue esta mochila (equipada ou dentro da mochila) para ativar."
-                                                                   : "Você ainda não possui esta " + (linha.tipo === "o" ? "outfit." : "montaria."))
-                               : (raiz.espera(linha.tipo) > 0 && !linha.ativa ? "Pode trocar em " + raiz.tempo(raiz.espera(linha.tipo)) + "." : "")
-                    onClicked: raiz.ativar(linha.tipo, linha.e.l)
+                }
+                MouseArea {
+                  id: maLinha
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: linha.clicavel ? Qt.PointingHandCursor : Qt.ArrowCursor
+                  onContainsMouseChanged: {
+                    if (containsMouse) { raiz.dicaTexto = raiz.dicaLinha(linha.tipo, linha.e, linha.ativa, linha.sem); raiz.dicaAlvo = linha; }
+                    else if (raiz.dicaAlvo === linha) raiz.dicaAlvo = null;
                   }
+                  onClicked: if (linha.clicavel) raiz.ativar(linha.tipo, linha.e.l)
                 }
               }
             }
@@ -491,6 +519,20 @@ Item {
       width: 64
       text: "Fechar"
       onClicked: raiz.aberto = false
+    }
+
+    // dica da linha sob o mouse, logo abaixo dela
+    TibiaText {
+      visible: raiz.dicaAlvo !== null && painel.visible
+      z: 100
+      width: raiz.larguraColuna - 10
+      wrapMode: Text.WordWrap
+      elide: Text.ElideNone
+      text: raiz.dicaTexto
+      color: raiz.cinza
+      Rectangle { anchors.fill: parent; anchors.margins: -4; color: "#f0101010"; z: -1; border.color: "#606060" }
+      x: raiz.dicaAlvo ? raiz.dicaAlvo.mapToItem(painel, 0, 0).x + 5 : 0
+      y: raiz.dicaAlvo ? raiz.dicaAlvo.mapToItem(painel, 0, 0).y + raiz.dicaAlvo.height + 6 : 0
     }
   }
 }
