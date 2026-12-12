@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.38",
-    "generated":  "2026-12-12T14:23:37-03:00",
-    "count":  11128,
+    "version":  "15.30.39",
+    "generated":  "2026-12-12T16:45:35-03:00",
+    "count":  11140,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50544,8 +50544,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Central.qml",
-                      "sha256":  "1f7f091cefe45be918344f2493a744ae93a54c499faafce88ed6fcc4a6245afb",
-                      "size":  54441
+                      "sha256":  "ac2159a3aa2edaa8ad9ddcec3bc832f9976340a4e76bebbf4f107c6ff51d8371",
+                      "size":  62335
                   },
                   {
                       "path":  "bin/valdraken/central/agenda.png",
@@ -50681,6 +50681,66 @@
                       "path":  "bin/valdraken/central/ofertas.png",
                       "sha256":  "c8d5d3c3cb21acdd85a0d45ee1a93fd5214264aec291ed89c7d6659d87309886",
                       "size":  1379
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/ajuda.png",
+                      "sha256":  "7406a83b84246e7c9ec218ae31225e1e226cba0193fb4a9fbbc3bc236136c0ca",
+                      "size":  12197
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/cacada.png",
+                      "sha256":  "e0ef9a48163443dc8791f3b2b5a6851698e2572d5a645857fc532865d2939c6e",
+                      "size":  11504
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/cofre.png",
+                      "sha256":  "cffcf42ba8bf182e5a8dc8a7e9e1d16bce287f29a1dbd5db3aafe7d6b4a28fd4",
+                      "size":  11982
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/desconto.png",
+                      "sha256":  "8b5d6deba77f581d91bfded6364c9551d40cf98804f7d93965c16ef9fe6e00ba",
+                      "size":  12174
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/doar.png",
+                      "sha256":  "52932314582dda49c3c83ca1e919be64eaa1d1c2dac7812e06c035d1ef485404",
+                      "size":  11982
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/dominio.png",
+                      "sha256":  "834342d9859a1ff641d4c65b137c6027a242dee27ccd5f4344d5af382b00cdb6",
+                      "size":  12229
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/estandarte.png",
+                      "sha256":  "2d3fd92966cca3eb8ee9b85d4f680341283126a1134a74e0e254c2f3dea0ada4",
+                      "size":  11777
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/faccao.png",
+                      "sha256":  "c7bb1a97603f0a92c6b170186a94b1600ea8665d176a7bd1dbdbe15f97d6d305",
+                      "size":  12281
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/gloria.png",
+                      "sha256":  "3f0f155ef4d9731465d010fc60ba559e48a208c4bcd905b1b5ac1f29bc165dd5",
+                      "size":  11871
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/selo.png",
+                      "sha256":  "b2a9aeded4d517c6dec6d2da976e13773f45d36df1fc08eb27d66f768fcdf6e4",
+                      "size":  12076
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/titulo.png",
+                      "sha256":  "60ce8b0e71c76911acdf7c26b07ef61a32d53727775f52de5f64aa705345a01a",
+                      "size":  11696
+                  },
+                  {
+                      "path":  "bin/valdraken/central/guild/tributo.png",
+                      "sha256":  "484a99d08d2feec7ac5c1550f5757a402978087d479ae0721013acb889c876c7",
+                      "size":  12016
                   },
                   {
                       "path":  "bin/valdraken/central/passe.png",

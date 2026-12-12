@@ -10,6 +10,7 @@ import "qrc:/qt/qml/qmlcomponents/qml/"
 //   { v=1, sq, fav=[ids], pg, t, ab=[{k,n}], at, hd, bl=[blocos], rd, r={ok,t} }
 //   blocos: lista {h, r=[{ic,n,v,c,d,a,an}]} | texto {h, tx} | chaves {h, r=[{k,n,d,on,a}]} | botoes {h, r=[{n,a,c}]}
 //     | placar {h, r=[{n,v,c,d}]} (colunas) | entrada {h, ph, a, an} (10/12/2026, Arena PvP)
+//     | faixa {ic,n,d,dc, r=[{n,v,c}]} | cartoes {h, r=[{ic,n,v,c,d,st,px,pm,a,an}]} 2 por linha (12/12/2026, Guild layout A)
 // Entrada no Global: o client manda TODO o teclado para a caixa do chat (testado no Meus bonus), entao o campo da
 // pagina so ESPELHA o que esta escrito na caixa do chat (Chat.currentChatInput); o botao le, limpa a caixa e envia.
 // Escrita (chat, pelo chatController.sendKeyword): "!central q ola" | "!central q fav a,b,c" | "!central q pg <pg> <aba>"
@@ -366,6 +367,7 @@ Item {
   component Cinza: BorderImage {
     id: bt
     property bool ativo: true
+    property string icone: ""      // polish 12/12: icone proprio (central/guild/<nome>.png) a esquerda do texto
     property bool ligado: false
     property string texto: ""
     property color cor: raiz.cinzaCap
@@ -374,8 +376,13 @@ Item {
     source: raiz.img((ma2.pressed || bt.ligado) ? "button-grey-down" : "button-grey-up")
     border { left: 1; top: 1; right: 1; bottom: 1 }
     TibiaText {
-      anchors.centerIn: parent; anchors.horizontalCenterOffset: ma2.pressed ? 1 : 0; anchors.verticalCenterOffset: ma2.pressed ? 1 : 0
+      anchors.centerIn: parent; anchors.horizontalCenterOffset: (ma2.pressed ? 1 : 0) + (bt.icone.length > 0 ? 10 : 0); anchors.verticalCenterOffset: ma2.pressed ? 1 : 0
       text: bt.texto; font.bold: true; color: !bt.ativo ? "#727272" : (bt.ligado ? bt.corLigado : bt.cor)
+    }
+    Image {
+      visible: bt.icone.length > 0 && status === Image.Ready
+      x: 4; width: 18; height: 18; anchors.verticalCenter: parent.verticalCenter
+      source: bt.icone.length > 0 ? raiz.img("guild/" + bt.icone) : ""; smooth: true; mipmap: true
     }
     MouseArea { id: ma2; anchors.fill: parent; enabled: bt.ativo; onClicked: bt.clicado() }
   }
@@ -400,6 +407,8 @@ Item {
       else if (b.ty === "placar") out.push({ t: "placar", r: lista(b.r) });
       else if (b.ty === "entrada") out.push({ t: "entrada", e: b });
       else if (b.ty === "ofertas") out.push({ t: "ofertas", r: lista(b.r) });
+      else if (b.ty === "faixa") out.push({ t: "faixa", e: b, r: lista(b.r) });
+      else if (b.ty === "cartoes") { var cs = lista(b.r); for (var j3 = 0; j3 < cs.length; j3 += 2) out.push({ t: "cartoes", r: cs.slice(j3, j3 + 2) }); }
     }
     return out;
   }
@@ -662,6 +671,7 @@ Item {
                   readonly property string tipo: modelData.t
                   width: coluna.width
                   height: tipo === "titulo" ? 18 : tipo === "texto" ? tx.implicitHeight + 4 : tipo === "botoes" ? 26
+                        : tipo === "faixa" ? 52 : tipo === "cartoes" ? 54
                         : tipo === "placar" ? 54 : tipo === "entrada" ? 26 : tipo === "ofertas" ? Math.max(380, fl.height - 2)
                         : tipo === "chave" ? 34 : Math.max(Number(ln.e.lk) > 0 ? 40 : 0, ln.e.d ? 22 + dsc.implicitHeight + 2 : 24)
                   // titulo de bloco
@@ -742,6 +752,115 @@ Item {
                           color: raiz.cores[modelData.c] || "#f4f4f4"
                         }
                         TibiaText { y: 35; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: modelData.d || ""; color: "#8f8f8f" }
+                      }
+                    }
+                  }
+                  // Guild layout A (12/12/2026): faixa com a guild em numeros
+                  Item {
+                    anchors.fill: parent
+                    visible: ln.tipo === "faixa"
+                    Moldura { anchors.fill: parent; source: raiz.img("frame-dark") }
+                    Image {
+                      id: imFaixa
+                      x: 6; width: 36; height: 36; anchors.verticalCenter: parent.verticalCenter
+                      source: ln.tipo === "faixa" && ln.e.im ? raiz.img("guild/" + ln.e.im) : ""
+                      visible: status === Image.Ready; smooth: true; mipmap: true
+                    }
+                    ScalableObjectDisplay {
+                      x: 8; width: 32; height: 32; anchors.verticalCenter: parent.verticalCenter
+                      visible: Number(ln.e.ic) > 0 && imFaixa.status !== Image.Ready
+                      showBackground: false; scaleFactor: 1; animated: true
+                      typeid: Number(ln.e.ic) > 0 ? Number(ln.e.ic) : 0
+                    }
+                    TibiaText { x: 48; y: 9; text: ln.e.n || ""; color: raiz.dourado; font.bold: true }
+                    TibiaText { x: 48; y: 27; width: Math.max(120, parent.width - 48 - rowFaixa.width - 16); elide: Text.ElideRight; text: ln.e.d || ""; color: raiz.cores[ln.e.dc] || raiz.cinza }
+                    Row {
+                      id: rowFaixa
+                      anchors { right: parent.right; rightMargin: 6; top: parent.top; bottom: parent.bottom }
+                      spacing: 4
+                      Repeater {
+                        model: ln.tipo === "faixa" ? ln.modelData.r : []
+                        delegate: Item {
+                          required property var modelData
+                          width: 92; height: 50
+                          TibiaText {
+                            y: 6; width: parent.width; horizontalAlignment: Text.AlignHCenter
+                            text: modelData.v || ""; font.bold: true; font.pixelSize: 15
+                            color: raiz.cores[modelData.c] || raiz.dourado
+                          }
+                          TibiaText { y: 27; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.n || ""; color: raiz.cinza }
+                        }
+                      }
+                    }
+                  }
+                  // cartoes 2 por linha: fundo pelo estado, barra (px/pm), botao (a/an), regra no balao (d)
+                  Row {
+                    visible: ln.tipo === "cartoes"
+                    y: 1; spacing: 4
+                    Repeater {
+                      model: ln.tipo === "cartoes" ? ln.modelData.r : []
+                      delegate: Item {
+                        id: cart
+                        required property var modelData
+                        readonly property var o: modelData
+                        // polish 12/12: cartao sozinho na linha (quantidade impar) ocupa a linha inteira
+                        width: ln.modelData.r.length === 1 ? ln.width : Math.floor((ln.width - 4) / 2); height: 52
+                        readonly property bool semIcone: !cart.o.im && !(Number(cart.o.ic) > 0)
+                        Rectangle {
+                          anchors.fill: parent
+                          color: cart.o.st === "ok" ? "#402f4a22" : cart.o.st === "lar" ? "#405a3a1a" : cart.o.st === "falta" ? "#404a1a1a" : "transparent"
+                        }
+                        Moldura { anchors.fill: parent; source: raiz.img("frame-dark") }
+                        Image {
+                          id: imCart
+                          x: 6; width: 36; height: 36; anchors.verticalCenter: parent.verticalCenter
+                          source: cart.o.im ? raiz.img("guild/" + cart.o.im) : ""
+                          visible: status === Image.Ready; smooth: true; mipmap: true
+                        }
+                        ScalableObjectDisplay {
+                          x: 7; width: 32; height: 32; anchors.verticalCenter: parent.verticalCenter
+                          visible: Number(cart.o.ic) > 0 && imCart.status !== Image.Ready
+                          showBackground: false; scaleFactor: 1; animated: true
+                          typeid: Number(cart.o.ic) > 0 ? Number(cart.o.ic) : 0
+                        }
+                        MouseArea { id: maCart; anchors.fill: parent; hoverEnabled: true }
+                        TibiaText {
+                          x: cart.semIcone ? 10 : 48; y: 7; width: parent.width - x - 8 - (cart.o.a ? btCart.width + 6 : 0); elide: Text.ElideRight
+                          text: cart.o.n || ""; color: raiz.dourado; font.bold: true
+                        }
+                        TibiaText {
+                          x: cart.semIcone ? 10 : 48; y: 23; width: parent.width - x - 8 - (cart.o.a ? btCart.width + 6 : 0); elide: Text.ElideRight
+                          text: cart.o.v || ""; color: raiz.cores[cart.o.c] || raiz.cinza
+                        }
+                        Rectangle {
+                          visible: Number(cart.o.pm) > 0
+                          x: cart.semIcone ? 10 : 48; y: 39; width: parent.width - x - 8 - (cart.o.a ? btCart.width + 6 : 0); height: 6
+                          color: "#111111"; border.color: "#444444"; border.width: 1
+                          Rectangle {
+                            x: 1; y: 1; height: 4; color: "#c9a24a"
+                            width: Math.floor((parent.width - 2) * Math.max(0, Math.min(1, Number(cart.o.px || 0) / Math.max(1, Number(cart.o.pm || 1)))))
+                          }
+                        }
+                        Cinza {
+                          id: btCart
+                          visible: !!cart.o.a
+                          anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                          width: Math.max(74, String(cart.o.an || "").length * 7 + 14); height: 18
+                          texto: cart.o.an || "Ok"
+                          cor: cart.o.an === "Confirmar" ? "#ff9c6b" : raiz.cinzaCap
+                          onClicado: raiz.agir(cart.o.a)
+                        }
+                        TibiaText {
+                          visible: maCart.containsMouse && !!cart.o.d
+                          parent: raiz.win ? raiz.win.contentItem : cart
+                          z: 20000
+                          width: 300; wrapMode: Text.WordWrap
+                          text: cart.o.d || ""
+                          color: raiz.cinzaCap
+                          Rectangle { anchors.fill: parent; anchors.margins: -4; color: "#e0101010"; z: -1; border.color: "#606060" }
+                          x: { var p = cart.mapToItem(parent, 0, 0); return p.x + 8 }
+                          y: { var p = cart.mapToItem(parent, 0, 0); return p.y + cart.height + 6 }
+                        }
                       }
                     }
                   }
@@ -924,7 +1043,8 @@ Item {
                       model: ln.tipo === "botoes" ? ln.modelData.r : []
                       delegate: Cinza {
                         required property var modelData
-                        width: Math.max(80, String(modelData.n || "").length * 7 + 16); height: 22
+                        width: Math.max(80, String(modelData.n || "").length * 7 + 16) + (modelData.im ? 20 : 0); height: 22
+                        icone: modelData.im || ""
                         texto: modelData.n || ""
                         cor: raiz.cores[modelData.c] || raiz.cinzaCap
                         onClicado: raiz.agir(modelData.a)
