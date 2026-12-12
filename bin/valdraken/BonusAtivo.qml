@@ -385,18 +385,29 @@ Item {
       id: colunas
       anchors { left: intro.left; top: faixa.bottom; topMargin: 8 }
       spacing: 12
-      readonly property int linhas: Math.max(raiz.lista("o").length, raiz.lista("m").length, raiz.lista("b").length)
+      // 12/12/2026: as linhas crescem ate caber a descricao inteira (as montarias de faccao tem 3-4 linhas);
+      // as tres caixas ficam com a altura da coluna mais alta.
+      readonly property real alturaLista: {
+        var m = 0;
+        for (var i = 0; i < children.length; i++) {
+          var c = children[i];
+          if (c.conteudo !== undefined) m = Math.max(m, c.conteudo);
+        }
+        return m;
+      }
       Repeater {
         model: ["o", "m", "b"]
         delegate: TibiaFrame2PixelUpFilledWithCaption {
           id: caixa
           required property string modelData
+          readonly property real conteudo: listaVaga.height
           width: raiz.larguraColuna
-          height: captionHeight + 4 + colunas.linhas * 59 + 2
+          height: captionHeight + 4 + colunas.alturaLista + 5
           caption: raiz.vagas[modelData].nome
           source: "qrc:/images/2pixel-up-frame-borderimage.png"
 
           Column {
+            id: listaVaga
             anchors { left: parent.left; right: parent.right; top: parent.top }
             anchors.leftMargin: 5; anchors.rightMargin: 5; anchors.topMargin: caixa.captionHeight + 4
             spacing: 3
@@ -411,7 +422,7 @@ Item {
                 readonly property bool ativa: raiz.escolhido(tipo) === e.l
                 readonly property bool sem: raiz.semEfeito(tipo, e)
                 width: parent.width
-                height: 56
+                height: Math.max(56, titulo.y + titulo.height + 1 + textoLinha.implicitHeight + 5)
                 borda: ativa ? (sem ? "#90ff9c6b" : "#b08fd16a") : "#30ffffff"
                 fundo: ativa ? (sem ? "#903a1c0c" : "#901c3a10") : "#70000000"
 
@@ -432,13 +443,12 @@ Item {
                     elide: Text.ElideRight
                   }
                   TibiaText {
+                    id: textoLinha
                     anchors { left: titulo.left; right: titulo.right; top: titulo.bottom; topMargin: 1 }
-                    height: 34
                     text: linha.e.t || ""
                     color: raiz.descricao
                     wrapMode: Text.WordWrap
-                    maximumLineCount: 3
-                    elide: Text.ElideRight
+                    elide: Text.ElideNone
                   }
                   TibiaButton {
                     id: acao

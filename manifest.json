@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.36",
-    "generated":  "2026-12-11T12:09:18-03:00",
+    "version":  "15.30.37",
+    "generated":  "2026-12-12T11:56:37-03:00",
     "count":  11128,
     "files":  [
                   {
@@ -50534,8 +50534,8 @@
                   },
                   {
                       "path":  "bin/valdraken/BonusAtivo.qml",
-                      "sha256":  "e672f56b8810c0a752e7aeb41c6b43b55a78249a8cb33a1ee9a04b2f353f6eaf",
-                      "size":  19735
+                      "sha256":  "5552e9192fe10b7a7afc7cf0e851731dddbf7a4f27c42cc01eeb119f6cf76982",
+                      "size":  20164
                   },
                   {
                       "path":  "bin/valdraken/Cartografo.qml",
