@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.41",
-    "generated":  "2026-12-13T10:00:33-03:00",
+    "version":  "15.30.42",
+    "generated":  "2026-12-13T10:06:05-03:00",
     "count":  11141,
     "files":  [
                   {
@@ -50549,8 +50549,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Central.qml",
-                      "sha256":  "ac2159a3aa2edaa8ad9ddcec3bc832f9976340a4e76bebbf4f107c6ff51d8371",
-                      "size":  62335
+                      "sha256":  "b6c999d5dc77240b2a35c05be8572722106fc24204e82712164a515fc3c7ae75",
+                      "size":  62510
                   },
                   {
                       "path":  "bin/valdraken/central/agenda.png",

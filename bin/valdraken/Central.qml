@@ -156,6 +156,8 @@ Item {
       raiz.logado = n;
       raiz.aberto = false;
       raiz.dados = null;
+      raiz.sq = 0;             // 13/12: o sq e por personagem no servidor; sem zerar, o 2o char do mesmo client nunca era aceito
+      raiz.carregando = ""; raiz.aviso = "";
       if (n.length > 0 && raiz.base.length > 0) { raiz.comando("!central q ola"); raiz.pedirLeitura(); }
     }
   }
