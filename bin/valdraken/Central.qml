@@ -408,7 +408,7 @@ Item {
       else if (b.ty === "botoes") out.push({ t: "botoes", r: lista(b.r) });
       else if (b.ty === "placar") out.push({ t: "placar", r: lista(b.r) });
       else if (b.ty === "entrada") out.push({ t: "entrada", e: b });
-      else if (b.ty === "ofertas") out.push({ t: "ofertas", r: lista(b.r) });
+      else if (b.ty === "ofertas") out.push({ t: "ofertas", r: lista(b.r), tr: b.tr, tt: b.tt, tp: b.tp });
       else if (b.ty === "faixa") out.push({ t: "faixa", e: b, r: lista(b.r) });
       else if (b.ty === "cartoes") { var cs = lista(b.r); for (var j3 = 0; j3 < cs.length; j3 += 2) out.push({ t: "cartoes", r: cs.slice(j3, j3 + 2) }); }
     }
@@ -920,6 +920,16 @@ Item {
                         TibiaText { anchors.verticalCenter: parent.verticalCenter; text: raiz.milhar(raiz.saldoOfertas); color: raiz.branco; font.bold: true }
                         Image { anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; source: raiz.img("coin"); smooth: false }
                       }
+                      // 13/12/2026: trocas do dia (tr = restam, tt = total, tp = gold da proxima), no meio da faixa
+                      TibiaText {
+                        readonly property var bo: ln.tipo === "ofertas" ? ln.modelData : null
+                        visible: !!bo && bo.tr !== undefined
+                        anchors.centerIn: parent
+                        text: !visible ? "" : (Number(bo.tr) > 0
+                          ? "Trocas: " + bo.tr + " de " + (bo.tt || 3) + "  ·  próxima " + raiz.milhar(bo.tp) + " gold"
+                          : "Sem trocas hoje")
+                        color: visible && Number(bo.tr) > 0 ? "#c0c0c0" : "#8f8f8f"
+                      }
                     }
                     TibiaText {
                       id: notaOf
@@ -976,6 +986,24 @@ Item {
                               showBackground: false; scaleFactor: esc; animated: true
                               typeid: visible ? Number(carta.o.ic) : 0
                             }
+                          }
+                          // 13/12/2026: trocar esta carta por gold (2 cliques: Trocar -> Confirmar dourado)
+                          BorderImage {
+                            id: btTr
+                            visible: !!carta.o.t
+                            readonly property bool armado: carta.o.tn === "Confirmar"
+                            readonly property bool ativo: !raiz.ofertasEncerradas
+                            x: vit.x + vit.width - width - 6; y: vit.y + 6; width: 72; height: 20; z: 2
+                            source: raiz.img(armado ? "button-gold" : (maTr.pressed ? "button-grey-down" : "button-grey-up"))
+                            border { left: 1; top: 1; right: 1; bottom: 1 }
+                            opacity: ativo ? 1 : 0.45
+                            TibiaText {
+                              anchors.centerIn: parent
+                              anchors.horizontalCenterOffset: maTr.pressed ? 1 : 0; anchors.verticalCenterOffset: maTr.pressed ? 1 : 0
+                              text: carta.o.tn || "Trocar"; font.bold: true
+                              color: btTr.armado ? "#2a1d00" : (maTr.containsMouse ? "#f4f4f4" : "#c0c0c0")
+                            }
+                            MouseArea { id: maTr; anchors.fill: parent; hoverEnabled: true; enabled: btTr.ativo && btTr.visible; onClicked: raiz.agir(carta.o.t) }
                           }
                           Rectangle {
                             x: vit.x + 6; y: vit.y + 6; width: 46; height: 20; color: "#1e4a14"
