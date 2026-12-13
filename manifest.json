@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.40",
-    "generated":  "2026-12-12T17:37:43-03:00",
+    "version":  "15.30.41",
+    "generated":  "2026-12-13T10:00:33-03:00",
     "count":  11141,
     "files":  [
                   {
@@ -49,9 +49,9 @@
                       "size":  64
                   },
                   {
-                      "path":  "assets/appearances-0b32b825a4d1c5623697eaa6264ea7daed4743411aad35e79765816ca21a4cee.dat",
-                      "sha256":  "0b32b825a4d1c5623697eaa6264ea7daed4743411aad35e79765816ca21a4cee",
-                      "size":  5994424
+                      "path":  "assets/appearances-1e1324eab1359b65c120ed38a33a0e3740220c03573232489772859d08a1692f.dat",
+                      "sha256":  "1e1324eab1359b65c120ed38a33a0e3740220c03573232489772859d08a1692f",
+                      "size":  5994465
                   },
                   {
                       "path":  "assets/backdrop_map-480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4.jpg",
@@ -60,7 +60,7 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "c7934da7623175339814680033309f99a7fbc67ee8936416d6eb9042eddd410d",
+                      "sha256":  "a41b804db4417eec2c67f833ba9be69fe47c9bfb8354c5495c9f428d655df3d4",
                       "size":  1528429
                   },
                   {
