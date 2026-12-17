@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.45",
-    "generated":  "2026-12-17T09:40:20-03:00",
+    "version":  "15.30.46",
+    "generated":  "2026-12-17T11:38:47-03:00",
     "count":  11143,
     "files":  [
                   {
@@ -50864,8 +50864,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Legendary.qml",
-                      "sha256":  "c9eb233b6d7ef063841e590bd1b3e8f5ac3171384b1bb45c92066005ebd10265",
-                      "size":  41028
+                      "sha256":  "98c299fe10f5963b3d8b093ae64be2681585923a741a0161f1f4afd6ace494d6",
+                      "size":  41851
                   },
                   {
                       "path":  "bin/valdraken/legendary/button-grey-down.png",

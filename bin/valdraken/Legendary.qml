@@ -36,6 +36,11 @@ Item {
   property bool confirmando: false
   property var resultado: null
   property var pendente: null
+  property var dadosPend: null       // resposta que chegou com a barra enchendo: a lista so troca no fim (17/12/2026)
+  // 17/12/2026: tempos reduzidos (LT0 ao LT10 levava ~60 s so de espera)
+  readonly property int tempoBarra: 600
+  readonly property int mostraOk: 800
+  readonly property int mostraFalha: 2000
   property bool ignorarR: false       // trocou de modo: o erro (r) do JSON antigo some do aviso
   readonly property var titulos: ["Legendary Tier", "Aprimorar Legendary Tier", "Transferir Legendary Tier", "Transferir: confirmar"]
   // cores do TibiaStyle
@@ -244,7 +249,8 @@ Item {
       if (x.status === 200) { try { d = JSON.parse(x.responseText); } catch (e) { d = null; } }
       var linhas = c.selectionList ? c.selectionList.length : 0;
       if (!d || d.v !== 1 || linhas !== raiz.lista(d.it).length) { raiz.soltar(item); return; }
-      raiz.dados = d;
+      if (d.r && barra.rodando) raiz.dadosPend = d;   // senao a lista reordena e a animacao mostra outro item
+      else { raiz.dados = d; raiz.dadosPend = null; }
       raiz.ctrl = c;
       raiz.ignorarR = false;
       raiz.nativo = item;
@@ -347,7 +353,7 @@ Item {
     alvoK = alvo;
     nativo = null; ctrl = null; jaVisto = null; jaVistoTexto = "";
     passo = modo === "up" ? "up" : "tr1";
-    resultado = null; pendente = null;
+    resultado = null; pendente = null; dadosPend = null;
     barra.tocar();
     if (modo === "tr") voo.tocar();
     espera.restart();
@@ -676,7 +682,7 @@ Item {
           corRot: raiz.modo === "up" ? raiz.cinza : raiz.verde
           ic: !palco.e ? 0 : (raiz.modo === "up" ? Number(palco.e.id) : (palco.tx ? Number(palco.tx.id) : 0))
           t: !palco.e ? 0 : (raiz.modo === "up" ? (palco.maximo ? Number(palco.e.t) : (palco.up ? Number(palco.up.nt) : 0)) : (palco.tx ? Number(palco.tx.tf) : 0))
-          brilho: raiz.resultado ? (raiz.resultado.ok ? "#8fff6a" : "#ff6a6a") : (barra.rodando ? raiz.dourado : "transparent")
+          brilho: raiz.resultado ? (raiz.resultado.ok ? "#8fff6a" : "#ff6a6a") : (barra.ocupada ? raiz.dourado : "transparent")
         }
 
         // chance + botao (a linha acompanha a altura dos requisitos)
@@ -704,20 +710,22 @@ Item {
             id: barra
             x: 0; y: 4; width: 290; height: 30
             property bool rodando: false
-            visible: rodando || raiz.resultado !== null
+            // a barra enche antes de a resposta chegar: fica cheia ate o resultado, sem o botao piscar no meio
+            readonly property bool ocupada: rodando || raiz.passo !== ""
+            visible: ocupada || raiz.resultado !== null
             Rectangle {
               id: fill
               x: 2; y: 2; height: parent.height - 5
               width: 0
-              color: barra.rodando ? raiz.dourado : (raiz.resultado && raiz.resultado.ok ? "#3c9921" : "#a40f0f")
-              NumberAnimation on width { id: enche; running: false; from: 0; to: barra.width - 5; duration: 1600
-                onStopped: { barra.rodando = false; if (raiz.pendente) { var r = raiz.pendente; raiz.pendente = null; raiz.mostrarResultado(r); } } }
+              color: barra.ocupada ? raiz.dourado : (raiz.resultado && raiz.resultado.ok ? "#3c9921" : "#a40f0f")
+              NumberAnimation on width { id: enche; running: false; from: 0; to: barra.width - 5; duration: raiz.tempoBarra
+                onStopped: { barra.rodando = false; if (raiz.dadosPend) { raiz.dados = raiz.dadosPend; raiz.dadosPend = null; } if (raiz.pendente) { var r = raiz.pendente; raiz.pendente = null; raiz.mostrarResultado(r); } } }
             }
             TibiaText {
               anchors.centerIn: parent; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
               font.bold: true
-              color: barra.rodando ? "#101010" : "#ffffff"
-              text: barra.rodando ? (raiz.modo === "up" ? (fill.width < barra.width / 2 ? "O martelo bate na jewel..." : "A jewel se funde ao item...")
+              color: barra.ocupada ? "#101010" : "#ffffff"
+              text: barra.ocupada ? (raiz.modo === "up" ? (fill.width < barra.width / 2 ? "O martelo bate na jewel..." : "A jewel se funde ao item...")
                                                         : (fill.width < barra.width / 2 ? "O tier deixa a origem..." : "...e encontra o destino."))
                 : (raiz.resultado ? (raiz.resultado.ok ? (raiz.resultado.nt !== undefined ? "Sucesso! Agora LT " + raiz.resultado.nt : "Sucesso!")
                                                        : (raiz.resultado.fl ? "Falhou. O material foi consumido." : "Não foi possível.")) : "")
@@ -742,7 +750,7 @@ Item {
       }
 
       Timer {
-        interval: 4500; running: raiz.resultado !== null && !barra.rodando
+        interval: raiz.resultado && raiz.resultado.ok ? raiz.mostraOk : raiz.mostraFalha; running: raiz.resultado !== null && !barra.rodando
         onTriggered: raiz.resultado = null
       }
 
@@ -758,7 +766,7 @@ Item {
         x: palco.x + de.x + 11 + (para.x - de.x) * f
         y: palco.y + de.y + 3 - Math.sin(f * Math.PI) * 40
         opacity: 0.9 - 0.5 * f
-        NumberAnimation on f { id: vooAnim; running: false; from: 0; to: 1; duration: 1600; onStopped: voo.visible = false }
+        NumberAnimation on f { id: vooAnim; running: false; from: 0; to: 1; duration: raiz.tempoBarra; onStopped: voo.visible = false }
         function tocar() { visible = true; vooAnim.restart(); }
       }
 
