@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.44",
-    "generated":  "2026-12-17T08:40:03-03:00",
-    "count":  11142,
+    "version":  "15.30.45",
+    "generated":  "2026-12-17T09:40:20-03:00",
+    "count":  11143,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -49,9 +49,9 @@
                       "size":  64
                   },
                   {
-                      "path":  "assets/appearances-8a0e590a4dc000d802039eb90b67e635d4543be6e65868dd4636683fe15b2031.dat",
-                      "sha256":  "8a0e590a4dc000d802039eb90b67e635d4543be6e65868dd4636683fe15b2031",
-                      "size":  5995093
+                      "path":  "assets/appearances-4e9b8f4e1d20f70a63c3c93034808d175e2b1b7cfdde3f553a565167b2b3a420.dat",
+                      "sha256":  "4e9b8f4e1d20f70a63c3c93034808d175e2b1b7cfdde3f553a565167b2b3a420",
+                      "size":  5996123
                   },
                   {
                       "path":  "assets/backdrop_map-480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4.jpg",
@@ -60,8 +60,8 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "027cd94b1fc10a1a9c6b6e2519a79bfcda24f674c76881fca8368983be525892",
-                      "size":  1528649
+                      "sha256":  "dc556d41fd761609c130be363446768367456efddf40098f2fc9840e4c9effce",
+                      "size":  1528869
                   },
                   {
                       "path":  "assets/map-9659e863947ccbb026784b5f617c21ed97ab2e1493f7333c74f222f7c115b14c.dat",
@@ -25982,6 +25982,11 @@
                       "path":  "assets/sprites-943c3632f2a1a8abd94ca3f86b7f7331d0f13d8090128244524cd44ece6adb41.bmp.lzma",
                       "sha256":  "40bc63fda493ccd1acf4bceaed4933325fded9b67056a462c88377c1dd4a5ef2",
                       "size":  37349
+                  },
+                  {
+                      "path":  "assets/sprites-943e6741f1b6cf58db89eee7f32657edbc16c940edfaff78a20127a701473674.bmp.lzma",
+                      "sha256":  "d0bec1e42db00d0ed5a4487330685466c7ea85ae4e1bcd4a4c69defd04322708",
+                      "size":  24916
                   },
                   {
                       "path":  "assets/sprites-945367a543e5098e92b9e5523e35859023747474987dd96acb0db8c4b5307edd.bmp.lzma",
