@@ -62,6 +62,7 @@ Item {
     { id: "mapfinder", n: "Map Finder", d: "Hunts por level (no client OTC)", cat: 2, so: "otc" },
     { id: "npcs", n: "Achar NPC", d: "Seta e marca no minimapa até o NPC", cat: 2, pg: "npcs" },
     { id: "agenda", n: "Cooldowns e timers", d: "Bosses, raids, baús, cavernas e eventos", cat: 2, pg: "agenda" },
+    { id: "mare", n: "Maré Infernal", d: "Marés do dia, afixos, Ameaça e troca de Cinzas", cat: 2, mod: "mare" },
     { id: "raids", n: "Raids", d: "Use o Raid Teleport Scroll ou as estátuas", cat: 2, so: "otc" },
     { id: "task", n: "Task Board", d: "Bounty e Weekly (no client OTC)", cat: 2, so: "otc" },
     { id: "tasks", n: "Tasks de kill", d: "Progresso, recompensas e aceitar as tasks de kill", cat: 2, cmd: "!task", limpo: "tasks" },
@@ -1131,7 +1132,7 @@ Item {
     [{ k: "craft", cap: "Forja - Craft do Personagem", n: "Craft" }, { k: "legendary", cap: "Legendary Tier", n: "Legendary Tier" },
      { k: "imbue", cap: "Pergaminhos de Imbuement", n: "Imbue" }]
   ]
-  readonly property var sozinhas: [{ k: "resso", cap: "Ressonância" }, { k: "reset", cap: "Reset de Personagem" }, { k: "raids", cap: "Raids" }]
+  readonly property var sozinhas: [{ k: "resso", cap: "Ressonância" }, { k: "reset", cap: "Reset de Personagem" }, { k: "raids", cap: "Raids" }, { k: "mare", cap: "Maré Infernal" }]
   property var decoradas: []
 
   function alvoDe(cap) {

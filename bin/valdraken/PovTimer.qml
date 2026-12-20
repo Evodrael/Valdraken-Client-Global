@@ -224,9 +224,15 @@ Item {
     source: Qt.resolvedUrl("Tasks.qml")
   }
 
+  // 20/12/2026 (test server): Mare Infernal em janela; pede o JSON pelo chat escondido, como a Central
+  Loader {
+    id: ldMare
+    source: Qt.resolvedUrl("Mare.qml")
+  }
+
   // 10/12/2026 (test server): Central Valdraken (V + 6 favoritos no painel de combate; paginas e abas Bonus / Forja)
   Loader {
     source: Qt.resolvedUrl("Central.qml")
-    onLoaded: item.mods = { bonus: ldBonus, mybonus: ldMyBonus, resso: ldResso, craft: ldCraft, legendary: ldLegendary, imbue: ldImbue, raids: ldRaids, reset: ldReset, tasks: ldTasks }
+    onLoaded: item.mods = { bonus: ldBonus, mybonus: ldMyBonus, resso: ldResso, craft: ldCraft, legendary: ldLegendary, imbue: ldImbue, raids: ldRaids, reset: ldReset, tasks: ldTasks, mare: ldMare }
   }
 }

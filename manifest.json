@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.48",
-    "generated":  "2026-12-20T13:34:47-03:00",
-    "count":  11144,
+    "version":  "15.30.49",
+    "generated":  "2026-12-20T14:04:13-03:00",
+    "count":  11158,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -49,18 +49,13 @@
                       "size":  64
                   },
                   {
-                      "path":  "assets/appearances-4ee4bce64d5d432bf44d367c99d36e2acef8a4c724e05e6565ed0fac1e17ede1.dat",
-                      "sha256":  "4ee4bce64d5d432bf44d367c99d36e2acef8a4c724e05e6565ed0fac1e17ede1",
-                      "size":  5996847
-                  },
-                  {
                       "path":  "assets/backdrop_map-480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4.jpg",
                       "sha256":  "480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4",
                       "size":  2354431
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "8f7cc8135e327c6795194b3518361952602f3e56bd2fb87d1252d355811cfdb7",
+                      "sha256":  "6a7c1c6aefc8ffb9eb7f45972eaa53bc1d2becff02cce044b3ce179143a1de64",
                       "size":  1529089
                   },
                   {
@@ -9817,11 +9812,6 @@
                       "path":  "assets/sprites-245d07a89adb5ab4343b682ddc9a5ea799a170e0edb0fb713c469f1e00d43bbb.bmp.lzma",
                       "sha256":  "48f8cc1c61b3ee9fcdee3ff7274736ac32b1784a664dd6f9cea09581a8f6ef9d",
                       "size":  9434
-                  },
-                  {
-                      "path":  "assets/sprites-247e373fd1478ddcfc166d14de5be9459cf095f78e26188c9ac43f753de84a4a.bmp.lzma",
-                      "sha256":  "33811a4187862e5ff364e6978d62b925994bc4df317e3751577d1cee68bf90a7",
-                      "size":  31329
                   },
                   {
                       "path":  "assets/sprites-2480663fc06238dcb6ac2c506915a4adbe0db920bc6e7b2e357992fcae362fcf.bmp.lzma",
@@ -22769,11 +22759,6 @@
                       "size":  17450
                   },
                   {
-                      "path":  "assets/sprites-7e7930410da5acafe91ac0319465b61315a8681b592d975fb0a52a7a835224a7.bmp.lzma",
-                      "sha256":  "24ca3dd1010b7d7fc21376b009c4fdab70adc943740b38e4a54b579c618666a9",
-                      "size":  42629
-                  },
-                  {
                       "path":  "assets/sprites-7e98126f5d2ff4c969ef833b0b76860b4a193fe5b6d739b48886e57f6556fdaf.bmp.lzma",
                       "sha256":  "d6bb5908c516169e5062612c4ec67dec47688854670f998e5698bfca4a13d269",
                       "size":  31365
@@ -24267,11 +24252,6 @@
                       "path":  "assets/sprites-88521906518bec92cef8c6d4d4718d4a87c78faef7327b24e7b54a7145679c06.bmp.lzma",
                       "sha256":  "42352d9387c3f6698698796f4958f05be574aa46e7743091da957cd71f7a4886",
                       "size":  12130
-                  },
-                  {
-                      "path":  "assets/sprites-885d3349fbc16082bbf1ead07e9aa784fd525bfa76b96f6961ac9d058ee5623e.bmp.lzma",
-                      "sha256":  "59a17bad6eba6226443d782f65f796258fa9ac5f29f011fbb72af648cdbf579b",
-                      "size":  36468
                   },
                   {
                       "path":  "assets/sprites-88747a62ac6b82e7a6b995dd6c2af8aa135a2add41124e0895064ace9ca924d0.bmp.lzma",
@@ -26799,11 +26779,6 @@
                       "size":  7985
                   },
                   {
-                      "path":  "assets/sprites-9a25f0b219fb66efbcbbb7887b65b1da1e2262260790dcf2ce6e6a1783ea3d21.bmp.lzma",
-                      "sha256":  "2dd863bc424f188586fb5922962a57772b1b474112262a90cb3e65ec62ec953e",
-                      "size":  44562
-                  },
-                  {
                       "path":  "assets/sprites-9a2b37dbfb7598623035677cac2effaa55af7261525b148dbbe52cd46240da22.bmp.lzma",
                       "sha256":  "76e5ade51dbb2539a20a9b0a4b8cce08685419231520e378859b57d4ab7d8080",
                       "size":  10677
@@ -28792,11 +28767,6 @@
                       "path":  "assets/sprites-a75bc428457c3627a9a1d121f8f03ca99d7c2e71f9c53aed8b5eb5f3961652a7.bmp.lzma",
                       "sha256":  "cc2d33e23a84bc43f30cc84172b66db59eff2b7fb5ffa11b658030dcf6ce6ff4",
                       "size":  28005
-                  },
-                  {
-                      "path":  "assets/sprites-a767687e4263b98922f3437787a26585e7485b75d7bdc17a52d98b23e2b37211.bmp.lzma",
-                      "sha256":  "1e202d87e1161c71bc6eab53b3961e1e9dd187584a9c9e9c933fdb7ba46ea209",
-                      "size":  42594
                   },
                   {
                       "path":  "assets/sprites-a768d5a3aba237c223bcdadfcbdf1f136764faa10cbf5b94f66f08eb434731f0.bmp.lzma",
@@ -32622,11 +32592,6 @@
                       "path":  "assets/sprites-c00e73cad17f481cca9c09fa39e206945a5b84f55364372c2bd68578770eae78.bmp.lzma",
                       "sha256":  "d6fcfeb2cf9e3ff1a18c0e2b0f41b2e3c56680c4fa4de76172f7d235ffe6c936",
                       "size":  28422
-                  },
-                  {
-                      "path":  "assets/sprites-c0170d665ebcb121168a029a255305d63ac577f2abf051d0c8565baf95006dd8.bmp.lzma",
-                      "sha256":  "5f6a6753d129cd7e1b1d03d9c0781a9d0f1de8845f24511eb9544f39cf774445",
-                      "size":  35385
                   },
                   {
                       "path":  "assets/sprites-c01a0b961835c971041544f97763bf5c9d5a3cd3a4cc67b99b500f075d6e3dc7.bmp.lzma",
@@ -42249,11 +42214,6 @@
                       "size":  7275
                   },
                   {
-                      "path":  "assets/staticdata-1e9fe08920472dccf1e791eeda39f08af505edc3063f24d23f161d0d0f7a5281.dat",
-                      "sha256":  "1e9fe08920472dccf1e791eeda39f08af505edc3063f24d23f161d0d0f7a5281",
-                      "size":  180562
-                  },
-                  {
                       "path":  "assets/staticmapdata-0967af2eacdd8f2a608e738b9042362676167d6c6455e60d08db7ae16cf7ea53.dat",
                       "sha256":  "0967af2eacdd8f2a608e738b9042362676167d6c6455e60d08db7ae16cf7ea53",
                       "size":  1469283
@@ -43292,6 +43252,46 @@
                       "path":  "assets/subarea-0539-11840295206c4ffbcfba0c45dd5d52c7607494d47cd90151719f9bfadeb76eef.bmp.lzma",
                       "sha256":  "b0acb63339a98b170b4d2f2ca73e25ca466ac199fd2a1c71d9db81b9bb69770e",
                       "size":  679
+                  },
+                  {
+                      "path":  "assets/appearances-c7f4b6f40b109b56b57a07434e81c702fbfab107ac4e51a439e430bf85aa6beb.dat",
+                      "sha256":  "c7f4b6f40b109b56b57a07434e81c702fbfab107ac4e51a439e430bf85aa6beb",
+                      "size":  5996847
+                  },
+                  {
+                      "path":  "assets/sprites-34bc93f9620ada1df34d1f6f911310a2e1d3084d540103de542902dc2c416488.bmp.lzma",
+                      "sha256":  "5208d31c73aa937f8bc85ec5838f755678d8a962e711bd9164df8c3d8bcb9e2b",
+                      "size":  41337
+                  },
+                  {
+                      "path":  "assets/sprites-5a84e9a5e2d6cf42105b669c6ee61606f79d2f6174524ecbbe311fb38abe7587.bmp.lzma",
+                      "sha256":  "0f23024c5616faee4f4166773b5248e5d673c942e1d470b7c93e7ae0ac1166d4",
+                      "size":  35117
+                  },
+                  {
+                      "path":  "assets/sprites-6a7251163925ad6a2793f162ff18527cb20d0627a12be0341aaac7e867dc0f1b.bmp.lzma",
+                      "sha256":  "42f4bae9d7a69d72e4b4494774ee6b953592cd0a810daa7200647d4545bc4232",
+                      "size":  41339
+                  },
+                  {
+                      "path":  "assets/sprites-9b79195bdbc38f213c6c8d144ba8114c5f48e8d88b186eaf0947953b4e2240af.bmp.lzma",
+                      "sha256":  "b318f48d42d7c7b695ac061990b1c6e456224c6075e3103c31677fb0d7cc96cd",
+                      "size":  34113
+                  },
+                  {
+                      "path":  "assets/sprites-a79d2c64fcbac45c2cecab9c72756a5e3cfc3cd6db6b7d919bad3fd26b8088b1.bmp.lzma",
+                      "sha256":  "68d707c3c4ccb82b802ef22046fcecbb1bccbdb5d3de8976244d4f63ad52fb1d",
+                      "size":  29725
+                  },
+                  {
+                      "path":  "assets/sprites-aa4279412cf6b581bb0e6ca2b5515dc4a490b06072f5352695ebbc74b9a58f37.bmp.lzma",
+                      "sha256":  "5b51617e31c6acdf31db0d6640c5eeffcf65ef05b2ae285ff2b37279f6898cb1",
+                      "size":  43062
+                  },
+                  {
+                      "path":  "assets/staticdata-cdfb1aa81cdd64a71ca9e23862acffa48a32b61f0d095d6f6bd4605e40378300.dat",
+                      "sha256":  "cdfb1aa81cdd64a71ca9e23862acffa48a32b61f0d095d6f6bd4605e40378300",
+                      "size":  180601
                   },
                   {
                       "path":  "bin/client.en.qm",
@@ -50564,8 +50564,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Central.qml",
-                      "sha256":  "ab571d7d6c3a0067108cded2f57a38254451ff822ad914804da09190a8bee4a2",
-                      "size":  64635
+                      "sha256":  "cb9eed18ad5c7d9aaa5323f4edadf851f7c73065882cae8712848e0ff4ab2046",
+                      "size":  64790
                   },
                   {
                       "path":  "bin/valdraken/central/agenda.png",
@@ -50808,6 +50808,11 @@
                       "size":  1073
                   },
                   {
+                      "path":  "bin/valdraken/central/mare.png",
+                      "sha256":  "50c5dea0e62b554bd2f354db28abcb3e2f5ba973a767841f2e88f84a6f268f72",
+                      "size":  1470
+                  },
+                  {
                       "path":  "bin/valdraken/Craft.qml",
                       "sha256":  "9dc13c5b1e410115f617039468a6f63a36ca400836d2c991323b4562ae1cf095",
                       "size":  37555
@@ -50969,8 +50974,8 @@
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "b1f49bd649bfbe8064873f7a7bff944f4fe0857027998669c8e7d669caa776ec",
-                      "size":  9058
+                      "sha256":  "010a44a461b411ddafb3e2b20f5c62c791a561cd74b1a17ec3dc8f628b1a41dc",
+                      "size":  9246
                   },
                   {
                       "path":  "bin/valdraken/Raids.qml",
@@ -51111,6 +51116,71 @@
                       "path":  "bin/valdraken/Tasks.qml",
                       "sha256":  "01f51d9ae43792782538ff4cd28079204cb5f58204569c010d8e3859d39664ae",
                       "size":  31363
+                  },
+                  {
+                      "path":  "bin/valdraken/Mare.qml",
+                      "sha256":  "02e2d329a80fbf600fe4b5e85a14c904bf7ee7d0a033c3f1d34c59e9ef5c9e4a",
+                      "size":  18349
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/arauto.png",
+                      "sha256":  "128e87df214959c53890396a40f76898c3e7fd7f9c27a7b64e87e2b0acd0033f",
+                      "size":  9611
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/button-grey-down.png",
+                      "sha256":  "e08cb650fa8dcdf64570d896592dff321b0f440243ab798043d0007672e990ff",
+                      "size":  5883
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/button-grey-up.png",
+                      "sha256":  "0e2b0f8d9f855e85f425691f89fe6bd0318a425ccccbc5dabed2604c609c944e",
+                      "size":  6100
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/cinzas.png",
+                      "sha256":  "4a2a2c02fcf004e06409fdcb2673d6e99df6dee72cd3133080cee475a2c2d63b",
+                      "size":  727
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/e2500.png",
+                      "sha256":  "9c371266bd7b2c62e865f559da3c900b6132cb267c9cf6fc5eb4fe9f18f840fe",
+                      "size":  9702
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/e3000.png",
+                      "sha256":  "2cd683712d3d3e34b5431b934774ca92a30771e99ed8654290ae4cfce2fae16f",
+                      "size":  8883
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/e4000.png",
+                      "sha256":  "0fd16f79ad7eca4e04e15a66f7229a4cfa34e80bab1d5fa4a45de09406fbd1b6",
+                      "size":  9325
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/frame-dark.png",
+                      "sha256":  "51c0869e31b10f790d6cff57c2497cc97b97e8922b7f51eb3eba971dc9e8ecc2",
+                      "size":  6984
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/frame.png",
+                      "sha256":  "0c878add747aa4a2599878324262321ed14231a43e4510f39a5c91aa35c3d5a6",
+                      "size":  15255
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/header.png",
+                      "sha256":  "14d724a3414ccc891b6887f8817bf21c60469176278a658d143867f83e49987a",
+                      "size":  2880
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/seal.png",
+                      "sha256":  "b78477397c5921c8788b49cb6e19a385077b335252af2add2ab7eb8d259eacab",
+                      "size":  243
+                  },
+                  {
+                      "path":  "bin/valdraken/mare/valor.png",
+                      "sha256":  "102d952349ef0f4e89aafb01a36d01619aa7d86ed05790bd64182dff887fd762",
+                      "size":  143
                   },
                   {
                       "path":  "conf/config.ini",
