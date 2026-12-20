@@ -1,7 +1,7 @@
 [
 {
   "type":"appearances",
-  "file":"appearances-48429ffb58e76750258b315bdbdd3223a882e296af64a6316ee640ee1c39f721.dat"
+  "file":"appearances-4ee4bce64d5d432bf44d367c99d36e2acef8a4c724e05e6565ed0fac1e17ede1.dat"
 }, 
 {
   "type":"staticdata",
@@ -2641,7 +2641,7 @@
 },
 {
   "type":"sprite",
-  "file":"sprites-efb23b393341ce2caae8d8a2215af759eee5c7b878e3cbc35bdf35fd5420585d.bmp.lzma",
+  "file":"sprites-1f95e39ad6e0081e890e334db633baa5ee40a940e481d54fd99c513fb0e913e9.bmp.lzma",
   "spritetype":0,
   "firstspriteid":243526,
   "lastspriteid":243669,
@@ -51313,7 +51313,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-7b675164e9d397f3cd9930f7d15c0b306d67b08360be5494966f58bf4473751d.bmp.lzma",
+    "file": "sprites-9b4e4da43e3adced72acf438f328ece607ffe6fc66e58b3dd2ac534454b9125d.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 374895,
     "lastspriteid": 374930,
@@ -51321,7 +51321,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-e6b690a6a0bd15751855f89b89629d9e4d7b0a56bffc80409481f7f6ed6cf32e.bmp.lzma",
+    "file": "sprites-e36a436e274629984f2356cad7f29194044b8b1b963d260247cd92ed93931e4c.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 374931,
     "lastspriteid": 374966,
@@ -51329,7 +51329,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-349d9d1dcb896c7914f07f3e1202daacbc4a1064ced39ef9db87a7892e568f9a.bmp.lzma",
+    "file": "sprites-90ada10f71c288f8e60cc58303986bc17eebd78d73443d7a831b72de92b3ce62.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 374967,
     "lastspriteid": 375002,
@@ -51337,7 +51337,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-e2f4c98286e383c22de545513a4beb5e9c7fcd01dee5d5e255c48ca79a60b66d.bmp.lzma",
+    "file": "sprites-dba9397f91b8bd5c18026070b753f661f2c748e177cf51ad986a01270f931e00.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 375003,
     "lastspriteid": 375038,
@@ -51345,7 +51345,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-7164ed8e7bc27952392df95afb44f30746c6f23f456f0225296c010dc8679cfc.bmp.lzma",
+    "file": "sprites-549bf20106bd29408445d287bb3bb3904352514e25559d4c13a084636e72540d.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 375039,
     "lastspriteid": 375074,
@@ -51353,7 +51353,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-2b2897b7d1f4e4a506a3781cb600d33cb63d7b6f21f391d7064bf10be4376da2.bmp.lzma",
+    "file": "sprites-85482fcd0aca27995c5c13b059d68ae78bf21096470b9bd37018a0e19c5824b6.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 375075,
     "lastspriteid": 375110,
