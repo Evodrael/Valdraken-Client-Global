@@ -49,9 +49,9 @@
                       "size":  64
                   },
                   {
-                      "path":  "assets/appearances-39d8189eb3bf06970c9afff41d24d3ed4c752196f8666b0fcd027dfab31aab6c.dat",
-                      "sha256":  "39d8189eb3bf06970c9afff41d24d3ed4c752196f8666b0fcd027dfab31aab6c",
-                      "size":  5963561
+                      "path":  "assets/appearances-77ffa9db00be074503301114e52cd62e6f13220142740513543e52a356b1891f.dat",
+                      "sha256":  "77ffa9db00be074503301114e52cd62e6f13220142740513543e52a356b1891f",
+                      "size":  5963565
                   },
                   {
                       "path":  "assets/backdrop_map-480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4.jpg",
@@ -60,7 +60,7 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "1b318593732001e86c63ea343d81d2fa4d768d8be2d2442b477a184762a81ec4",
+                      "sha256":  "131a4d3fe3509082f5aea741eeba4db901ff686d6fa2c30ba2e1dd18b275b3ad",
                       "size":  1529089
                   },
                   {
