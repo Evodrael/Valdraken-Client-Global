@@ -132,7 +132,7 @@ Item {
     if (!chatItem && win) chatItem = acharChatItem(win.contentItem, 0);
     var t = chatItem ? String(chatItem.currentChatInput || "") : "";
     t = t.replace(/[:|]/g, "").replace(/^\s+|\s+$/g, "");
-    if (t.length === 0) { aviso = "Escreva o nome do rival na caixa do chat (sem apertar Enter) e clique de novo."; return; }
+    if (t.length === 0) { aviso = "Escreva na caixa do chat (sem apertar Enter) e clique de novo."; return; }
     chatItem.currentChatInput = "";
     agir(a + "|" + t);
   }
@@ -877,7 +877,7 @@ Item {
                       Moldura { anchors.fill: parent; source: raiz.img("frame-dark") }
                       TibiaText {
                         x: 6; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 12; elide: Text.ElideRight
-                        text: raiz.textoChat.length > 0 ? raiz.textoChat : "escreva o nome na caixa do chat (sem Enter)"
+                        text: raiz.textoChat.length > 0 ? raiz.textoChat : (ln.e.ph ? ln.e.ph + ": " : "") + "escreva na caixa do chat (sem Enter)"
                         color: raiz.textoChat.length > 0 ? raiz.branco : "#707070"
                       }
                     }
