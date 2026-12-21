@@ -230,6 +230,11 @@ Item {
     source: Qt.resolvedUrl("Mare.qml")
   }
 
+  // 20/12/2026 (test server): alerta de sem bless; esconde a ModalWindow "Sem blessings" e mostra a janela com o triangulo
+  Loader {
+    source: Qt.resolvedUrl("BlessAlerta.qml")
+  }
+
   // 10/12/2026 (test server): Central Valdraken (V + 6 favoritos no painel de combate; paginas e abas Bonus / Forja)
   Loader {
     source: Qt.resolvedUrl("Central.qml")
