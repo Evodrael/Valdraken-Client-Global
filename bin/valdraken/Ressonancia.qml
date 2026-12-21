@@ -11,6 +11,9 @@ import "qrc:/qt/qml/qmlcomponents/qml/"
 //            rgt (gold do jogador formatado). Critica de design 03/12: espelha o game_ressonancia do OTC.
 //   escrita: "!ressonancia ver" / "!ressonancia comprar <n> <F|B|E>" / "!ressonancia trocar <n> <F|B|E>" /
 //            "!ressonancia resetar", pelo chatController.sendKeyword do proprio client (o Chat tem objectName "chat").
+//   21/12/2026: 2o Selo na linha dos Selos. JSON s2 ("F"|"B"|"E"|"", servidor antigo nao manda) e st/ms (pecas
+//            Stellar/Moonsilver). Com o Selo ativo, clicar num Selo apagado manda "!ressonancia selo2 <f|b|e>";
+//            clicar no 2o Selo manda "!ressonancia selo2 limpar".
 // Sem este arquivo, o "!ressonancia" continua abrindo as ModalWindows de sempre.
 Item {
   id: raiz
@@ -243,10 +246,23 @@ Item {
     if (st === "proximo") return d + custoDica("comprar", custoNivel(nivel));
     return d + "Compre o nível anterior primeiro.";
   }
+  // 2o Selo (21/12): so com o Selo ativo e servidor que manda "s2"
+  function com2() { return !!(dados && typeof dados.s2 === "string" && dados.sl) }
+  function selo2() { return dados && typeof dados.s2 === "string" ? dados.s2 : "" }
+  function pct2() { var s = dados ? (dados.st || 0) : 0; return s >= 2 ? 75 : (s === 1 ? 50 : 0) }
+  readonly property string regra2: "2º Selo: com peça Stellar equipada ele também age, a 50% (1 peça) ou 75% (2 peças).\nEfeitos de ligar/desligar só com as 2 peças."
+  function clicarSelo2(c) {
+    if (!com2() || dados.sl === c) return;
+    var cmd = { F: "f", B: "b", E: "e" };
+    acao("!ressonancia selo2 " + (selo2() === c ? "limpar" : cmd[c]));
+  }
   function dicaSelo(c) {
-    var ativo = dados && dados.sl === c;
-    return "Selo de " + nomes[c] + ": " + descSelo(c) + "\n"
-      + (ativo ? "Ativo." : "Acende sozinho quando os 5 níveis estiverem em " + nomes[c] + ".");
+    var ativo = dados && dados.sl === c, d = "Selo de " + nomes[c] + ": " + descSelo(c) + "\n";
+    if (ativo) return d + "Ativo.";
+    if (com2() && selo2() === c)
+      return d + "Escolhido como 2º Selo: vale " + pct2() + "% agora" + (pct2() === 0 ? " (falta peça Stellar equipada)" : "") + ".\n" + regra2 + "\nClique para tirar.";
+    if (com2()) return d + "Clique para escolher como 2º Selo.\n" + regra2;
+    return d + "Acende sozinho quando os 5 níveis estiverem em " + nomes[c] + ".";
   }
   readonly property string guiaUrl: "https://valdraken.com.br/?guia-ressonancia"
 
@@ -330,11 +346,12 @@ Item {
     property bool ehSelo: false
     // componente inline nao enxerga os ids do arquivo: quem cria passa a raiz
     property var r: null
-    readonly property string st: !r ? "bloqueado" : ehSelo ? (no.r.dados && no.r.dados.sl === c ? "escolhido" : "outro") : no.r.estado(nivel, c)
+    // Selo: "escolhido" (o Selo ativo) | "segundo" (o 2o Selo, 21/12) | "outro"
+    readonly property string st: !r ? "bloqueado" : ehSelo ? (no.r.dados && no.r.dados.sl === c ? "escolhido" : (no.r.com2() && no.r.selo2() === c ? "segundo" : "outro")) : no.r.estado(nivel, c)
     readonly property string txt: !r ? "" : ehSelo ? (r.dados && r.dados.s ? (r.dados.s[c] || "") : "") : r.texto(nivel, c)
     // o Selo mostra o texto inteiro no corpo (nome sempre na faixa); os niveis separam rotulo e numeros
     readonly property var pt: r && !ehSelo ? r.partes(txt) : null
-    readonly property bool clicavel: !ehSelo && (st === "outro" || st === "proximo")
+    readonly property bool clicavel: ehSelo ? (!!r && r.com2() && st !== "escolhido") : (st === "outro" || st === "proximo")
     width: 206; height: 66
 
     TibiaFrame2PixelUpFilled { anchors.fill: parent; source: "qrc:/images/2pixel-up-frame-borderimage.png"; opacity: ma.containsMouse && no.clicavel ? 1 : 0.8 }
@@ -345,7 +362,7 @@ Item {
       y: 3
       horizontalAlignment: Text.AlignHCenter
       elide: Text.ElideRight
-      text: !no.r ? "" : (no.ehSelo ? "Selo de " + no.r.nomes[no.c] : (no.pt ? no.pt.rot : no.r.nomes[no.c]))
+      text: !no.r ? "" : (no.ehSelo ? (no.st === "segundo" ? "2º " : "") + "Selo de " + no.r.nomes[no.c] : (no.pt ? no.pt.rot : no.r.nomes[no.c]))
       color: no.r ? no.r.cores[no.c] : "#ffffff"
       font.bold: true
     }
@@ -411,12 +428,13 @@ Item {
       anchors.fill: parent
       color: "transparent"
       border.width: 1
-      border.color: no.st === "escolhido" && no.r ? no.r.cores[no.c] : "transparent"
+      border.color: (no.st === "escolhido" || no.st === "segundo") && no.r ? no.r.cores[no.c] : "transparent"
     }
     Rectangle {
       anchors.fill: parent; anchors.margins: 1
       // veus leves (critica 03/12): trancado ainda legivel; Selo apagado neutro, sem cara de "trocavel"
-      color: no.ehSelo ? (no.st === "escolhido" ? "transparent" : "#40000000")
+      // 2o Selo: aceso se ja vale algo (peca Stellar), meio apagado se ainda vale 0%
+      color: no.ehSelo ? (no.st === "escolhido" ? "transparent" : (no.st === "segundo" ? (no.r && no.r.pct2() > 0 ? "transparent" : "#30000000") : "#40000000"))
         : (no.st === "bloqueado" ? "#48000000" : (no.st === "outro" ? "#30000000" : "transparent"))
     }
     MouseArea {
@@ -424,8 +442,8 @@ Item {
       anchors.fill: parent
       hoverEnabled: true
       cursorShape: no.clicavel ? Qt.PointingHandCursor : Qt.ArrowCursor
-      // o Selo nao se compra (acende sozinho): so mostra a dica
-      onClicked: if (!no.ehSelo && no.r) no.r.clicar(no.nivel, no.c)
+      // o Selo nao se compra (acende sozinho); com o Selo ativo, os outros dois escolhem o 2o Selo (21/12)
+      onClicked: if (no.r) { if (no.ehSelo) no.r.clicarSelo2(no.c); else no.r.clicar(no.nivel, no.c) }
     }
     Dica {
       r: no.r
@@ -703,8 +721,11 @@ Item {
         Placa {
           r: raiz
           rot: "Selo"
-          acao: "5 iguais"
+          acao: !raiz.com2() ? "5 iguais" : (raiz.selo2().length ? "2º: " + raiz.pct2() + "%" : "2º: livre")
           corRot: raiz.dados && raiz.dados.sl ? raiz.cores[raiz.dados.sl] : raiz.dourado
+          dica: !raiz.com2() ? "" : (raiz.selo2().length
+            ? "2º Selo: " + raiz.nomes[raiz.selo2()] + ", vale " + raiz.pct2() + "% agora.\nClique nele para tirar."
+            : "Clique num Selo apagado para escolher o 2º Selo.\n" + raiz.regra2)
         }
         Repeater {
           model: raiz.caminhos
