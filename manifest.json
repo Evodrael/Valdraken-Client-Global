@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.54",
-    "generated":  "2026-12-21T23:17:07-03:00",
-    "count":  11171,
+    "version":  "15.30.55",
+    "generated":  "2026-12-22T10:57:25-03:00",
+    "count":  11216,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -49,9 +49,9 @@
                       "size":  64
                   },
                   {
-                      "path":  "assets/appearances-77ffa9db00be074503301114e52cd62e6f13220142740513543e52a356b1891f.dat",
-                      "sha256":  "77ffa9db00be074503301114e52cd62e6f13220142740513543e52a356b1891f",
-                      "size":  5963565
+                      "path":  "assets/appearances-9f59b0593521c9d840c9dbadf9961a988b518b510735b69fd46a6e58e7e9c9e1.dat",
+                      "sha256":  "9f59b0593521c9d840c9dbadf9961a988b518b510735b69fd46a6e58e7e9c9e1",
+                      "size":  5963990
                   },
                   {
                       "path":  "assets/backdrop_map-480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4.jpg",
@@ -60,8 +60,8 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "131a4d3fe3509082f5aea741eeba4db901ff686d6fa2c30ba2e1dd18b275b3ad",
-                      "size":  1529089
+                      "sha256":  "067ddf64c274508214978a141540791b2429a426645027bc3b652e78181c61b7",
+                      "size":  1529309
                   },
                   {
                       "path":  "assets/map-9659e863947ccbb026784b5f617c21ed97ab2e1493f7333c74f222f7c115b14c.dat",
@@ -7287,6 +7287,11 @@
                       "path":  "assets/sprites-12b9615b07a420e489bf1a6da0368b6504e5d65bf7600b2aa957ba2b64259752.bmp.lzma",
                       "sha256":  "63f477ff2c040b28e7bdf417e30764dbdc20e3609a46ec1e287694afde9973ad",
                       "size":  129712
+                  },
+                  {
+                      "path":  "assets/sprites-12bdeb21a51a4c34753e43e4819581e34d3a9c6cda03263866ca0ae5e4857863.bmp.lzma",
+                      "sha256":  "5aeb3dc0f205abce5a7c33a9768b1badda0bae7bb753ea0cc613a3fd93ab30df",
+                      "size":  8857
                   },
                   {
                       "path":  "assets/sprites-12be67e70bb4a2d046072f4624d13b2407bf6aa789997a6c2dce600348871e2a.bmp.lzma",
@@ -50549,8 +50554,228 @@
                   },
                   {
                       "path":  "bin/valdraken/Bigorna.qml",
-                      "sha256":  "e5414f60df9f888009391153bc1096630ae6e261e78d77323cbac5708e25f38a",
-                      "size":  26066
+                      "sha256":  "249a5a7a171aa0c7d6316e4f374aeef199cdf07217e1e5cfcfc77ae497951124",
+                      "size":  29770
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/botao-off.png",
+                      "sha256":  "5d27eca1a16eaf39d128ca6132d7d0041b808a69b8cdeb691a5e7ae6c3121859",
+                      "size":  7241
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/botao-on.png",
+                      "sha256":  "ec127c109e01c50bdfc7a91aad54519fbd6e4a0af9561cb45d7cf1777c9896ba",
+                      "size":  5418
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/ceu-aurea.png",
+                      "sha256":  "3859598e2d7abda02afebf759cad8094f5df59812e007ca4de14746d60dc3ea8",
+                      "size":  153675
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/ceu-umbral.png",
+                      "sha256":  "f9063d19fa64a3f75e982bee2d735aebebc9dbea136c59e9c86cd337c5827406",
+                      "size":  154292
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/ceu-vazio.png",
+                      "sha256":  "ec36cb37250005b8d0d76fb08a4faa9ab947db583b2b38152defb58665757c70",
+                      "size":  153097
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/confirma-aurea.png",
+                      "sha256":  "a87d36f82102d62ee3fc0543da8cc47b37c46986261fd2b9d675e06ec5aa8e8f",
+                      "size":  82018
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/confirma-umbral.png",
+                      "sha256":  "9b243eb643adc45373553150a345c7e5c45f773d5362a190ad3b60b72c47f56d",
+                      "size":  82198
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/confirma-vazio.png",
+                      "sha256":  "b0ccdc6ad522f796c1abff96483a883a286b28d52d1b5eb9b7ec0ee513401976",
+                      "size":  81968
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/disco-aurea.png",
+                      "sha256":  "c7b84c52e12eaefa39f6637115527e5e5d4e9a870dd6b87d3a0cfac298b6392e",
+                      "size":  19178
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/disco-umbral.png",
+                      "sha256":  "94574950ddab4d8e040b1af3553133dbfb5858274a14acedfaf4bab91496a8b7",
+                      "size":  19615
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/disco-vazio.png",
+                      "sha256":  "e9b80f7527035bd661210c4c10f3c7659aabef9007d90c97648631e85aad4b55",
+                      "size":  19319
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/falta-3-1.png",
+                      "sha256":  "366a6cdaeec720c4abeffcde6d90d000a0c2067ee1b6169b2398520e85711d3f",
+                      "size":  1329
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/falta-3-2.png",
+                      "sha256":  "47f82dc6df9c6daf57879360b4a017f5395ff5078a71c708d4381af0d799a56e",
+                      "size":  2400
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/falta-3-3.png",
+                      "sha256":  "8ef962f97b074b7debd9ff174eab43bd4fb564f2b3a9908c70686ea050ca0c8b",
+                      "size":  2453
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/falta-4-1.png",
+                      "sha256":  "6ba92bd34bfce1dd07505d905807815d5100cb7665b7e2dcc511a833a36fd0fc",
+                      "size":  1857
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/falta-4-2.png",
+                      "sha256":  "7090ff621327284322aee2e3117c247db49bc3070657e051b1c29cfaf64d2946",
+                      "size":  1854
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/falta-4-3.png",
+                      "sha256":  "fdf9efe9077e9d984cffcfd57a1c7838889e60299f1398e7ada789128bca03c7",
+                      "size":  1887
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/falta-4-4.png",
+                      "sha256":  "e2afb8de59aaf327e33e41b23f154fe97e359ee458ab859764a91f535d7addd9",
+                      "size":  1838
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/feita-aurea.png",
+                      "sha256":  "22c62006851a9a7c062e2d3465fab2c0b656bfd92e5e0534fcb6fd14fdc8520b",
+                      "size":  141564
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/feita-umbral.png",
+                      "sha256":  "8fa0fdb071d8c5d7f72c220c6adc689fa2d128ce6ecddd4497fdfe3ffd012c93",
+                      "size":  140334
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/feita-vazio.png",
+                      "sha256":  "467fa3474d071b91ebce364b98af3aa1064c0aac2290ded74a6f62c3647ea247",
+                      "size":  140944
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-aurea-3-1.png",
+                      "sha256":  "d520f747a3d0e9998e31fd147ea227813682a912dce824b99419bf951964f1c5",
+                      "size":  4684
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-aurea-3-2.png",
+                      "sha256":  "678e389de87b9835670344b7a789f4413e62daa0d974c51487a40e1d0227d851",
+                      "size":  3468
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-aurea-3-3.png",
+                      "sha256":  "47a0204c81620cd578862970614dc15290f2d47753c5b7b2fbe52c4900c70923",
+                      "size":  6761
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-aurea-4-1.png",
+                      "sha256":  "efb4c8fb2d32635109b37e1ada8b0e98a3cfc579c4e6aeb156a33a1569418528",
+                      "size":  1783
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-aurea-4-2.png",
+                      "sha256":  "c18ce4174b099b1ea326957ab334839e5198af329f88f8bf1a464c3b922b7935",
+                      "size":  1355
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-aurea-4-3.png",
+                      "sha256":  "afa99eb5cdf5c7586223d4d5c14ae4a095e7f148272cae5ed088d1c9089b05aa",
+                      "size":  1780
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-aurea-4-4.png",
+                      "sha256":  "eb4b8dab84402a057f3f2f4f82ae0b299353ddfca24d785d28710e473657ccb4",
+                      "size":  1399
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-umbral-3-1.png",
+                      "sha256":  "6a111f42a8997385932bf7473efa0bf9eb8d6b4eaddd48b882954f0ae095872e",
+                      "size":  4675
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-umbral-3-2.png",
+                      "sha256":  "f1d1430ad2a990818e557a62c572a84794bd6e90db21ddddd3487abca2ff4e60",
+                      "size":  3492
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-umbral-3-3.png",
+                      "sha256":  "f4bde8edfdaef1f8ae403ef90d93fd87c8ba57d1ce07ef115651cf60d34ce7d7",
+                      "size":  6786
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-umbral-4-1.png",
+                      "sha256":  "fa59534f16708eed2f0dab3fcc53cb7d0a3e0bd55ed205409eb558233bc07965",
+                      "size":  1771
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-umbral-4-2.png",
+                      "sha256":  "7cce193f1edce2f5b7fbc290d3e40bfe1425a78e176c71bb686a83a8997ae8e3",
+                      "size":  1434
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-umbral-4-3.png",
+                      "sha256":  "da733d68716581dd9c00575038d23d6c9ef399305b4031e2e0e5fabbd27d8510",
+                      "size":  1782
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-umbral-4-4.png",
+                      "sha256":  "2037f3052cd79931a64d3c8c7b2dc8db9c62f7adaf2a9c1cfef8b8b926861e47",
+                      "size":  1393
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-vazio-3-1.png",
+                      "sha256":  "531edd18c50ea891ed914ee013c726b5c37b4f5f2a7de6e04af6352e10138a9b",
+                      "size":  4635
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-vazio-3-2.png",
+                      "sha256":  "de8804538cd8a128ef0d5fa9b665d27b02177f0b4ea09f438084cda05ddde51e",
+                      "size":  3122
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-vazio-3-3.png",
+                      "sha256":  "77a6f7bcad14bd47b590f4b0093f8e56b13b6a5a0c1734c8420ff075f177f226",
+                      "size":  6500
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-vazio-4-1.png",
+                      "sha256":  "a7e8b73a1083bca0c8622399e100ad4660bee41d9166d962d9add944708c1a59",
+                      "size":  1721
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-vazio-4-2.png",
+                      "sha256":  "5d4e55c2c6dc522c476644873d3cf758fa0affa7705884cfb8b4c8ece77da028",
+                      "size":  1478
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-vazio-4-3.png",
+                      "sha256":  "62c8260021670c50f92f9e4512f532240db994a03bdd5b27645c30d29f05ff9d",
+                      "size":  1702
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/linha-vazio-4-4.png",
+                      "sha256":  "3d89a8d02a893644f087fcc525d155c03620f6e049edecf7ed2a5b853a212033",
+                      "size":  1506
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/no-falta.png",
+                      "sha256":  "1d8add42a0d4bc0092df8cc326bbbc5ff55f93b77a48e793422dd71ea0d9de50",
+                      "size":  4767
+                  },
+                  {
+                      "path":  "bin/valdraken/bigorna/no-ok.png",
+                      "sha256":  "029747f3830c8d40e4a3adf9587d49bac67c59d25ea7f00a7033e1beb625839e",
+                      "size":  4852
                   },
                   {
                       "path":  "bin/valdraken/BlessAlerta.qml",

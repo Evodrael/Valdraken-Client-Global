@@ -1,7 +1,7 @@
 [
 {
   "type":"appearances",
-  "file":"appearances-77ffa9db00be074503301114e52cd62e6f13220142740513543e52a356b1891f.dat"
+  "file":"appearances-9f59b0593521c9d840c9dbadf9961a988b518b510735b69fd46a6e58e7e9c9e1.dat"
 }, 
 {
   "type":"staticdata",
@@ -59942,6 +59942,14 @@
     "spritetype": 0,
     "firstspriteid": 416907,
     "lastspriteid": 416962,
+    "area": 0
+  },
+  {
+    "type": "sprite",
+    "file": "sprites-12bdeb21a51a4c34753e43e4819581e34d3a9c6cda03263866ca0ae5e4857863.bmp.lzma",
+    "spritetype": 0,
+    "firstspriteid": 416963,
+    "lastspriteid": 417046,
     "area": 0
   }
 ]

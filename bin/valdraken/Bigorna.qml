@@ -37,6 +37,30 @@ Item {
 
   function corVariante(k) { return k === "umbral" ? "#c86bd8" : (k === "vazio" ? "#7fb2ff" : "#f2d38a"); }
 
+  readonly property bool fechada: !!dados && dados.et === "fechada"
+  readonly property string chaveFinal: dados && (dados.fim.k === "umbral" || dados.fim.k === "vazio") ? dados.fim.k : "aurea"
+  readonly property color corFinal: corVariante(chaveFinal)
+  // a barra enche num tom escuro da cor do final: o texto branco le inteiro por cima
+  readonly property color corBarra: chaveFinal === "umbral" ? "#7a3a88" : (chaveFinal === "vazio" ? "#2f5f9e" : "#8a6a1e")
+  readonly property var escolhida: dados && sel >= 0 && sel < lista(dados.pc).length ? lista(dados.pc)[sel] : null
+  // nome curto por id (o do servidor e longo para o circulo): [no ceu, na confirmacao]. Igual ao bigorna.lua do OTC.
+  readonly property var nomes: ({
+    41031: ["Light Flame", "Light Flame"], 41032: ["Shadow Flame", "Shadow Flame"], 41033: ["Dragon Flame", "Dragon Flame"],
+    41036: ["Light Flame Frag.", "Light Frag."], 41037: ["Shadow Flame Frag.", "Shadow Frag."],
+    41038: ["Dragon Flame Frag.", "Dragon Frag."], 41039: ["Stellar Dust", "Stellar Dust"]
+  })
+
+  function arte(nome) { return Qt.resolvedUrl("bigorna/" + nome + ".png"); }
+  function nomeMaterial(c, qual) { var n = nomes[Number(c.ic)]; return n ? n[qual] : String(c.n); }
+  // "tem 12" / "falta 38 - tem 12" / "falta: peca a Naerun" -> 12 / 12 / 0
+  function quantoTem(c) { var m = String(c.t).match(/tem (\d+)/); return m ? Number(m[1]) : (c.ok ? Number(c.q) : 0); }
+  function tier(nome) { var m = String(nome).match(/\(LT(\d+)\)/); return m ? Number(m[1]) : 0; }
+  // "moonsilver battle visor (LT4)" -> "Battle Visor"
+  function nomeCurto(nome) {
+    return String(nome).replace(/\s*\(LT\d+\)/, "").replace(/^.*moonsilver\s+/, "")
+      .replace(/(^|\s)([a-z])/g, function(m, a, b) { return a + b.toUpperCase(); });
+  }
+
   // ---------------------------------------------------------------- endereco (conf/config.ini) e nome
   Component.onCompleted: {
     var exe = Qt.application.arguments[0].split(String.fromCharCode(92)).join("/");
@@ -214,10 +238,11 @@ Item {
     if (!r.ok) barra.parar();
   }
 
-  // ---------------------------------------------------------------- componentes (os mesmos do Craft.qml: visual do OTC)
+  // ---------------------------------------------------------------- componentes
   readonly property color branco: "#dfdfdf"
   readonly property color cinzaCap: "#c0c0c0"
 
+  // moldura escura de 1 px (2pixel-up-frame-borderimage-dark do OTC)
   component Fundo: Rectangle {
     color: "#1b1b1b"
     border.width: 1
@@ -226,30 +251,47 @@ Item {
     Rectangle { anchors { top: parent.top; bottom: parent.bottom; right: parent.right } width: 1; color: "#4c4c4c" }
   }
 
-  // bloco escuro do padrao (moldura 2px + fundo); borda dourada quando escolhido, vermelha quando falta
-  component Bloco: Item {
-    id: bl
-    property bool sel: false
-    property bool falta: false
-    property color borda: "transparent"
-    TibiaFrame2PixelUpFilled { anchors.fill: parent; source: "qrc:/images/2pixel-up-frame-borderimage.png"; opacity: 0.8 }
-    Rectangle { anchors.fill: parent; anchors.margins: 2; color: bl.sel ? "#903a2f14" : "#70000000" }
-    Rectangle {
-      anchors.fill: parent; color: "transparent"; border.width: 1
-      border.color: bl.sel ? "#f2d38a" : (bl.falta ? "#a0ff6a6a" : bl.borda)
+  // item solto, sem moldura, em qualquer tamanho
+  component Peca: Item {
+    id: pecaItem
+    property int ic: 0
+    property int tam: 32
+    width: tam; height: tam
+    ScalableObjectDisplay {
+      anchors.fill: parent
+      showBackground: false; scaleFactor: pecaItem.tam / 32; animated: true
+      typeid: pecaItem.ic
     }
   }
 
-  // moldura escura de item (2pixel-up-frame-borderimage-dark do OTC)
-  component Slot: Fundo {
+  // titulo de secao da coluna esquerda
+  component Capa: Item {
+    id: capa
+    property string text: ""
+    height: 17
+    TibiaFrame2PixelUpFilled { anchors.fill: parent; source: "qrc:/images/2pixel-up-frame-borderimage.png" }
+    TibiaText { anchors.centerIn: parent; text: capa.text; color: raiz.cinzaCap; font.bold: true }
+  }
+
+  // carta da coluna esquerda: slot estelar ou peca de moonsilver
+  component Carta: Item {
+    id: carta
     property int ic: 0
-    property int tam: 32
-    width: 40; height: 40
-    ScalableObjectDisplay {
-      anchors.centerIn: parent
-      width: parent.tam; height: parent.tam
-      showBackground: false; scaleFactor: parent.tam / 32; animated: true
-      typeid: parent.ic
+    property real opacidadeItem: 1
+    property string nome: ""
+    property string st: ""
+    property color corNome: raiz.branco
+    property color corSt: raiz.cinza
+    property color borda: "#30ffffff"
+    property color fundo: "#70000000"
+    width: 208; height: 56
+    Rectangle { anchors.fill: parent; color: carta.fundo; border.width: 1; border.color: carta.borda }
+    Fundo { x: 8; y: 8; width: 40; height: 40 }
+    Peca { x: 12; y: 12; ic: carta.ic; opacity: carta.opacidadeItem }
+    TibiaText { x: 56; y: 8; width: parent.width - 60; elide: Text.ElideRight; text: carta.nome; color: carta.corNome; font.bold: true }
+    TibiaText {
+      x: 56; y: 24; width: parent.width - 60; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+      text: carta.st; color: carta.corSt
     }
   }
 
@@ -271,8 +313,8 @@ Item {
     z: 10000
     caption: "Bigorna do Selo"
     source: "qrc:/images/skin/classic/dialog-frame-borderimage.png"
-    width: 578 + 2 * marginsToContent
-    height: topMarginToContent + 560 + marginsToContent
+    width: 652 + 2 * marginsToContent
+    height: topMarginToContent + 508 + marginsToContent
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
     MouseArea {
@@ -285,186 +327,224 @@ Item {
       drag.maximumY: painel.parent ? painel.parent.height - painel.height : 0
     }
 
+    // ---------------------------------------------- layout "Constelacao" (22/12/2026): mesmas medidas do bigorna.otui.
+    // Artes em bigorna/ (geradas por _ferramentas\bigorna-layouts\arte.py), iguais as do OTC.
     Item {
       id: conteudo
       x: painel.marginsToContent; y: painel.topMarginToContent
-      width: 578; height: 560
+      width: 652; height: 508
 
-      // ------------------------------------------------ o final escolhido (variante)
-      Bloco {
-        id: faixa
-        x: 0; y: 0; width: 578; height: 46
-        borda: raiz.dados ? "#80" + String(raiz.corVariante(raiz.dados.fim.k)).substring(1) : "transparent"
-        TibiaText {
-          anchors { top: parent.top; topMargin: 7; horizontalCenter: parent.horizontalCenter }
-          text: raiz.dados ? "Final: " + raiz.dados.fim.n + "  -  " + raiz.dados.fim.vr : ""
-          color: raiz.dados ? raiz.corVariante(raiz.dados.fim.k) : raiz.dourado; font.bold: true; font.pixelSize: 13
-        }
-        TibiaText {
-          anchors { bottom: parent.bottom; bottomMargin: 6; horizontalCenter: parent.horizontalCenter }
-          text: "Um elmo e uma arma estelares por personagem. A variante vem do final escolhido."
-          color: raiz.cinza
-        }
-      }
-
-      // ------------------------------------------------ os dois slots
+      // ------------------------------------------------ coluna esquerda: os dois slots
+      Capa { id: capSlots; x: 0; y: 0; width: 208; text: "Suas peças estelares" }
       Repeater {
         model: raiz.dados ? raiz.lista(raiz.dados.sl) : []
-        delegate: Bloco {
+        delegate: Carta {
           id: cartaSlot
           required property var modelData
           required property int index
           readonly property bool feito: Number(modelData.f) > 0
-          x: index === 0 ? 0 : 294; y: 54; width: 284; height: 64
-          borda: feito ? "#808fd16a" : "transparent"
-          Slot { id: moldura; x: 8; anchors.verticalCenter: parent.verticalCenter; ic: cartaSlot.feito ? Number(cartaSlot.modelData.f) : 0 }
-          TibiaText {
-            id: tituloSlot
-            x: 58; y: 7; width: parent.width - 66; elide: Text.ElideRight
-            text: (cartaSlot.modelData.s === "elmo" ? "ELMO ESTELAR" : "ARMA ESTELAR") + (cartaSlot.feito ? "  -  FORJADO" : "")
-            color: cartaSlot.feito ? raiz.verde : raiz.cinzaCap; font.bold: true
-          }
-          // o nome da peca estelar e longo: quebra em 2 linhas em vez de cortar
-          TibiaText {
-            x: 58; anchors.top: tituloSlot.bottom; anchors.topMargin: 2; width: parent.width - 66
-            wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-            text: cartaSlot.feito ? cartaSlot.modelData.fn
-              : (raiz.dados.lg ? "Peça antiga: um slot já foi usado" : (raiz.dados.et === "fechada" ? "-" : "Livre: ainda não forjado"))
-            color: cartaSlot.feito ? raiz.branco : (raiz.dados.lg || raiz.dados.et === "fechada" ? raiz.cinza : raiz.dourado)
-          }
+          readonly property bool agora: !feito && !raiz.dados.lg && raiz.escolhida !== null && raiz.escolhida.s === modelData.s
+          readonly property bool ehElmo: modelData.s === "elmo"
+          y: 22 + index * 62
+          borda: feito ? "#a08fd16a" : "#30ffffff"
+          ic: feito ? Number(modelData.f) : (agora ? Number(raiz.escolhida.d) : 0)
+          opacidadeItem: agora ? 0.35 : 1
+          nome: ehElmo ? "ELMO ESTELAR" : "ARMA ESTELAR"
+          corNome: feito ? raiz.verde : raiz.cinzaCap
+          st: feito ? (ehElmo ? "forjado" : "forjada")
+            : (raiz.dados.lg ? "Peça antiga: um slot já foi usado"
+            : (agora ? (ehElmo ? "será forjado agora" : "será forjada agora") : (raiz.fechada ? "-" : "livre")))
+          corSt: feito ? raiz.branco : (agora ? raiz.corFinal : raiz.cinza)
         }
       }
 
       // ------------------------------------------------ pecas de moonsilver da mochila
-      TibiaFrame2PixelUpFilledWithCaption {
-        id: secPecas
-        x: 0; y: 126; width: 578; height: 196
-        caption: "PEÇAS DE MOONSILVER NA MOCHILA"
-        source: "qrc:/images/2pixel-up-frame-borderimage.png"
-        Flickable {
-          id: flPecas
-          x: 7; y: secPecas.captionHeight + 4
-          width: parent.width - 14; height: parent.height - y - 5
-          clip: true
-          contentHeight: colPecas.height
-          boundsBehavior: Flickable.StopAtBounds
-          Column {
-            id: colPecas
-            width: flPecas.width
-            spacing: 3
-            Repeater {
-              model: raiz.dados ? raiz.lista(raiz.dados.pc) : []
-              delegate: Bloco {
-                id: linha
-                required property var modelData
-                required property int index
-                width: colPecas.width; height: 48
-                sel: raiz.sel === index
-                Slot { id: de; x: 6; anchors.verticalCenter: parent.verticalCenter; ic: Number(linha.modelData.i) || 0 }
-                TibiaText {
-                  id: seta
-                  anchors { left: de.right; verticalCenter: parent.verticalCenter }
-                  width: 22; horizontalAlignment: Text.AlignHCenter
-                  text: ">>"; color: raiz.dourado; font.bold: true; font.pixelSize: 13
-                }
-                Slot { id: para; anchors { left: seta.right; verticalCenter: parent.verticalCenter } ic: Number(linha.modelData.d) || 0 }
-                TibiaText {
-                  x: para.x + 50; y: 8; width: parent.width - x - 8; elide: Text.ElideRight
-                  text: linha.modelData.dn !== "" ? linha.modelData.dn : linha.modelData.n
-                  color: linha.modelData.ok ? raiz.branco : raiz.cinza
-                }
-                TibiaText {
-                  x: para.x + 50; y: parent.height - 22; width: parent.width - x - 8; elide: Text.ElideRight
-                  text: linha.modelData.ok ? (linha.modelData.s === "elmo" ? "Elmo" : "Arma") + " de moonsilver: pode forjar" : linha.modelData.m
-                  color: linha.modelData.ok ? raiz.verde : raiz.vermelho
-                }
-                MouseArea {
-                  anchors.fill: parent
-                  enabled: linha.modelData.ok && !raiz.esperando
-                  onClicked: raiz.sel = linha.index
-                }
+      Capa { id: capPecas; x: 0; y: 154; width: 208; text: "Moonsilver na mochila" }
+      Flickable {
+        id: flPecas
+        x: 0; y: 176; width: 208; height: 242
+        clip: true
+        contentHeight: colPecas.height
+        boundsBehavior: Flickable.StopAtBounds
+        readonly property bool rola: contentHeight > height
+        Column {
+          id: colPecas
+          width: flPecas.rola ? 200 : 208
+          spacing: 6
+          Repeater {
+            model: raiz.dados ? raiz.lista(raiz.dados.pc) : []
+            delegate: Carta {
+              id: linha
+              required property var modelData
+              required property int index
+              readonly property bool marcada: raiz.sel === index
+              width: colPecas.width
+              opacity: marcada || modelData.ok ? 1 : 0.75
+              borda: marcada ? raiz.corFinal : "#30ffffff"
+              fundo: marcada ? Qt.rgba(raiz.corFinal.r * 0.3, raiz.corFinal.g * 0.3, raiz.corFinal.b * 0.3, 0.8) : "#70000000"
+              ic: Number(modelData.i) || 0
+              nome: raiz.nomeCurto(modelData.n) + (raiz.tier(modelData.n) > 0 ? "  LT " + raiz.tier(modelData.n) : "")
+              corNome: modelData.ok ? raiz.branco : raiz.cinza
+              st: modelData.ok ? (marcada ? "escolhida" : "clique para escolher") : (raiz.fechada ? "a forja já fechou" : modelData.m)
+              corSt: modelData.ok ? (marcada ? raiz.corFinal : raiz.cinza) : raiz.vermelho
+              MouseArea {
+                anchors.fill: parent
+                enabled: linha.modelData.ok && !raiz.esperando && !barra.rodando
+                onClicked: raiz.sel = linha.index
               }
             }
           }
         }
-        TibiaText {
-          x: 16; y: 70; width: parent.width - 32
-          horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-          visible: !!raiz.dados && raiz.lista(raiz.dados.pc).length === 0 && raiz.dados.et !== "fechada"
-          text: "Ponha um elmo ou uma arma de moonsilver na mochila (não equipado) e use a bigorna de novo."
-          color: raiz.cinza
+      }
+      // barra de rolagem fina (so quando passa de 4 pecas)
+      Rectangle {
+        x: 204; y: flPecas.y; width: 4; height: flPecas.height; color: "#50000000"
+        visible: flPecas.rola
+        Rectangle {
+          width: 4; color: raiz.corFinal; opacity: 0.8
+          height: Math.max(20, flPecas.height * flPecas.height / Math.max(1, flPecas.contentHeight))
+          y: (flPecas.height - height) * flPecas.contentY / Math.max(1, flPecas.contentHeight - flPecas.height)
         }
       }
+      TibiaText {
+        x: 0; y: 187; width: 208
+        horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+        visible: !!raiz.dados && raiz.lista(raiz.dados.pc).length === 0
+        text: raiz.fechada ? "Você já tem as duas peças estelares."
+          : "Ponha um elmo ou uma arma de moonsilver na mochila (não equipado) e use a bigorna de novo."
+        color: raiz.cinza
+      }
 
-      // ------------------------------------------------ custo em blocos (padrao aprovado)
-      TibiaFrame2PixelUpFilledWithCaption {
-        id: secCusto
-        x: 0; y: 330; width: 578; height: 126
-        caption: !raiz.dados ? "" : (raiz.dados.et === "fechada" ? "FORJA CONCLUÍDA"
-          : (raiz.dados.et === "primeira" ? "CUSTO DA 1ª PEÇA: AS CHAMAS DA RIME" : "CUSTO DA 2ª PEÇA"))
-        source: "qrc:/images/2pixel-up-frame-borderimage.png"
-        Flow {
-          x: 9; y: secCusto.captionHeight + 6; width: 3 * 180 + 2 * 6
-          spacing: 6
+      // ------------------------------------------------ o ceu
+      Item {
+        id: ceu
+        x: 216; y: 0; width: 436; height: 424
+        Image { anchors.fill: parent; source: raiz.arte((raiz.fechada ? "feita-" : "ceu-") + raiz.chaveFinal) }
+        // uma linha por material: acesa quando tem, tracejada quando falta; pulsa durante a forja
+        Item {
+          id: linhas
+          anchors.fill: parent
           Repeater {
-            model: raiz.dados && raiz.dados.et !== "fechada" ? raiz.lista(raiz.dados.cc) : []
-            delegate: Bloco {
-              id: bloco
+            model: raiz.dados && !raiz.fechada ? raiz.lista(raiz.dados.cc) : []
+            delegate: Image {
               required property var modelData
-              width: 180; height: 44
-              falta: !modelData.ok
-              Slot { x: 4; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; ic: Number(bloco.modelData.ic) || 0 }
-              TibiaText { x: 46; y: 7; width: parent.width - 50; elide: Text.ElideRight; text: bloco.modelData.q + " " + bloco.modelData.n; color: raiz.dourado }
-              TibiaText { x: 46; y: parent.height - 21; width: parent.width - 50; elide: Text.ElideRight; text: bloco.modelData.t; color: bloco.modelData.ok ? raiz.verde : raiz.vermelho }
+              required property int index
+              readonly property int n: raiz.lista(raiz.dados.cc).length
+              anchors.fill: parent
+              visible: n === 3 || n === 4
+              source: !visible ? "" : raiz.arte(modelData.ok ? "linha-" + raiz.chaveFinal + "-" + n + "-" + (index + 1) : "falta-" + n + "-" + (index + 1))
+            }
+          }
+          SequentialAnimation on opacity {
+            running: barra.rodando; loops: Animation.Infinite
+            NumberAnimation { from: 1; to: 0.25; duration: 400 }
+            NumberAnimation { from: 0.25; to: 1; duration: 400 }
+            onStopped: linhas.opacity = 1
+          }
+        }
+        // a peca escolhida no meio
+        Image { x: 138; y: 132; width: 160; height: 160; visible: !raiz.fechada; source: raiz.arte("disco-" + raiz.chaveFinal) }
+        Peca { x: 170; y: 158; tam: 96; visible: !raiz.fechada && raiz.escolhida !== null; ic: raiz.escolhida ? Number(raiz.escolhida.d) : 0 }
+        TibiaText {
+          x: 148; y: 256; width: 140; horizontalAlignment: Text.AlignHCenter
+          readonly property int lt: raiz.escolhida ? raiz.tier(raiz.escolhida.n) : 0
+          visible: !raiz.fechada && lt > 0
+          text: lt > 0 ? "LT " + lt + "  >>  LT " + raiz.tier(raiz.escolhida.dn) : ""
+          color: raiz.corFinal; font.bold: true
+        }
+        TibiaText {
+          x: 158; y: 196; width: 120; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+          visible: !!raiz.dados && !raiz.fechada && raiz.escolhida === null
+          text: "Falta a peça de Moonsilver"; color: raiz.cinza
+        }
+        // materiais em volta
+        Repeater {
+          model: raiz.dados && !raiz.fechada ? raiz.lista(raiz.dados.cc) : []
+          delegate: Item {
+            id: no
+            required property var modelData
+            required property int index
+            readonly property int n: raiz.lista(raiz.dados.cc).length
+            readonly property real ang: -Math.PI / 2 + index * 2 * Math.PI / n + (n === 4 ? Math.PI / 4 : 0)
+            x: Math.round(218 + 146 * Math.cos(ang)) - 68
+            y: Math.round(212 + 146 * Math.sin(ang)) - 39
+            width: 136; height: 104
+            Image { x: 29; y: 0; width: 78; height: 78; source: raiz.arte(no.modelData.ok ? "no-ok" : "no-falta") }
+            Peca { x: 48; y: 19; tam: 40; ic: Number(no.modelData.ic) || 0 }
+            TibiaText { y: 72; width: 136; horizontalAlignment: Text.AlignHCenter; text: raiz.nomeMaterial(no.modelData, 0); color: raiz.dourado }
+            TibiaText {
+              y: 86; width: 136; horizontalAlignment: Text.AlignHCenter; font.bold: true
+              text: raiz.quantoTem(no.modelData) + " / " + no.modelData.q
+              color: no.modelData.ok ? raiz.verde : raiz.vermelho
+            }
+          }
+        }
+        // as duas pecas prontas
+        Repeater {
+          model: raiz.dados && raiz.fechada ? raiz.lista(raiz.dados.sl) : []
+          delegate: Item {
+            id: feita
+            required property var modelData
+            required property int index
+            x: index === 0 ? 28 : 228; y: 152; width: 180; height: 180
+            Peca { x: 42; y: 0; tam: 96; ic: Number(feita.modelData.f) || 0 }
+            TibiaText {
+              y: 146; width: 180; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+              text: Number(feita.modelData.f) > 0 ? feita.modelData.fn : "peça antiga"; color: raiz.branco
             }
           }
         }
         TibiaText {
-          x: 16; y: 50; width: parent.width - 32
-          horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-          visible: !!raiz.dados && raiz.dados.et === "fechada"
-          text: "Você já tem as duas peças estelares: o elmo e a arma."
-          color: raiz.verde; font.bold: true
+          y: 9; width: parent.width; horizontalAlignment: Text.AlignHCenter
+          text: raiz.dados && raiz.dados.fim.vr !== "" ? "Final: " + raiz.dados.fim.n + "  -  " + raiz.dados.fim.vr : ""
+          color: raiz.corFinal; font.bold: true; font.pixelSize: 13
+        }
+        TibiaText {
+          anchors { bottom: parent.bottom; bottomMargin: 11 }
+          width: parent.width; horizontalAlignment: Text.AlignHCenter
+          text: !raiz.dados ? "" : (raiz.fechada ? "Forja concluída: o elmo e a arma são seus."
+            : (raiz.dados.et === "primeira" ? "1ª peça: as três chamas da Rime" : "2ª peça: fragmentos das chamas e poeira estelar"))
+          color: raiz.fechada ? raiz.verde : raiz.cinza
         }
       }
 
-      // ------------------------------------------------ acao: aviso + Forjar (ou a barra)
-      TibiaText {
-        x: 4; y: 464; width: 578 - 110 - 14; height: 30
-        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap
-        visible: !barra.visible
-        text: !raiz.dados ? "" : (raiz.dados.r && !raiz.dados.r.ok ? raiz.dados.r.t
-          : (String(raiz.dados.bl) !== "" ? raiz.dados.bl
-          : (raiz.faltaMaterial() ? (raiz.dados.et === "primeira" ? "Falta uma chama: peça à rainha Naerun no selo." : "Falta material para a segunda peça.")
-          : (raiz.sel < 0 ? (raiz.lista(raiz.dados.pc).length > 0 ? "Nenhuma peça da mochila serve para o slot livre." : "Sem peça de moonsilver na mochila.") : ""))))
-        color: raiz.dados && raiz.dados.et === "fechada" ? raiz.verde : raiz.vermelho
-      }
-      TibiaButton {
+      // ------------------------------------------------ acao: Forjar (ou a barra) e o aviso
+      Image {
         id: botaoForjar
-        x: 578 - 110; y: 464; width: 110; height: 30
-        visible: !barra.visible
-        text: "Forjar"
-        enabled: raiz.podeForjar()
-        onClicked: raiz.confirmando = true
+        x: 216 + 128; y: 434; width: 180; height: 34
+        readonly property bool pode: raiz.podeForjar()
+        visible: !barra.visible && !raiz.fechada
+        source: raiz.arte(pode ? "botao-on" : "botao-off")
+        TibiaText {
+          anchors.centerIn: parent; text: "Forjar"; font.bold: true; font.pixelSize: 13
+          color: !botaoForjar.pode ? "#7c7c7c" : (areaForjar.containsMouse ? "#ffffff" : "#fff6cf")
+        }
+        Rectangle { anchors.fill: parent; color: "#40000000"; visible: areaForjar.pressed && botaoForjar.pode }
+        MouseArea {
+          id: areaForjar
+          anchors.fill: parent; hoverEnabled: true
+          onClicked: if (botaoForjar.pode) raiz.confirmando = true
+        }
       }
-      // barra da forja: por cima da linha de acao enquanto as chamas acendem
+      // barra da forja: no lugar do botao enquanto as chamas acendem
       Fundo {
         id: barra
-        x: 0; y: 464; width: 578; height: 30
+        x: 216; y: 434; width: 436; height: 34
         property bool rodando: false
         visible: rodando || raiz.resultado !== null
         Rectangle {
           id: fill
           x: 3; y: 3; height: parent.height - 6
           width: 0
-          color: barra.rodando ? raiz.dourado : (raiz.resultado && raiz.resultado.ok ? "#3f7a2c" : "#7a2c2c")
+          color: barra.rodando ? raiz.corBarra : (raiz.resultado && raiz.resultado.ok ? "#3f7a2c" : "#7a2c2c")
           NumberAnimation on width { id: enche; running: false; from: 0; to: barra.width - 6; duration: 7500
             onStopped: barra.rodando = false }
         }
         TibiaText {
           anchors.centerIn: parent
+          width: parent.width - 16; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
           font.bold: true
-          color: barra.rodando ? "#101010" : "#ffffff"
+          color: "#ffffff"
           text: barra.rodando ? (fill.width < barra.width / 3 ? "As chamas acendem..." : (fill.width < barra.width * 2 / 3 ? "Sombra... Luz..." : "...e o Dragão. A prata acorda."))
             : (raiz.resultado ? (raiz.resultado.ok ? "Forjado!  " + raiz.resultado.t : raiz.resultado.t) : "")
         }
@@ -475,10 +555,18 @@ Item {
         interval: 4000; running: raiz.resultado !== null && !barra.rodando
         onTriggered: raiz.resultado = null
       }
-
-      // ------------------------------------------------ rodape
+      TibiaText {
+        x: 0; y: 478; width: 570; height: 30
+        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap
+        visible: !barra.visible && !raiz.fechada
+        text: !raiz.dados ? "" : (raiz.dados.r && !raiz.dados.r.ok ? raiz.dados.r.t
+          : (String(raiz.dados.bl) !== "" ? raiz.dados.bl
+          : (raiz.faltaMaterial() ? (raiz.dados.et === "primeira" ? "Falta uma chama: peça à rainha Naerun no selo." : "Falta material para a segunda peça.")
+          : (raiz.sel < 0 ? (raiz.lista(raiz.dados.pc).length > 0 ? "Nenhuma peça da mochila serve para o slot livre." : "Sem peça de moonsilver na mochila.") : ""))))
+        color: raiz.vermelho
+      }
       TibiaButton {
-        x: 578 - 64; y: 536; width: 64; height: 24
+        x: 652 - 64; y: 484; width: 64; height: 24
         text: "Fechar"
         enabled: !raiz.esperando
         onClicked: raiz.fechar()
@@ -494,7 +582,7 @@ Item {
     z: 10010
     caption: "Forjar peça estelar"
     source: "qrc:/images/skin/classic/dialog-frame-borderimage.png"
-    width: 568 + 2 * marginsToContent
+    width: 560 + 2 * marginsToContent
     height: topMarginToContent + colConf.height + marginsToContent
     x: painel.x + (painel.width - width) / 2
     y: painel.y + (painel.height - height) / 2
@@ -507,77 +595,51 @@ Item {
     Column {
       id: colConf
       x: caixaConf.marginsToContent; y: caixaConf.topMarginToContent
-      width: 568
+      width: 560
       spacing: 0
       readonly property var pc: raiz.dados && raiz.sel >= 0 ? raiz.lista(raiz.dados.pc)[raiz.sel] : null
       readonly property color corVar: raiz.dados ? raiz.corVariante(raiz.dados.fim.k) : raiz.dourado
-      Item { width: 1; height: 6 }
-      // antes >> depois: as duas pecas grandes, com o nome embaixo
+      // antes >> depois, no mesmo ceu
+      Image {
+        width: 560; height: 170
+        source: raiz.arte("confirma-" + raiz.chaveFinal)
+        Peca { x: 118; y: 52; tam: 64; ic: colConf.pc ? Number(colConf.pc.i) : 0 }
+        Peca { x: 362; y: 36; tam: 96; ic: colConf.pc ? Number(colConf.pc.d) : 0 }
+      }
       Item {
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: 480; height: 120
-        Repeater {
-          model: 2
-          delegate: Bloco {
-            id: grande
-            required property int index
-            readonly property bool depois: index === 1
-            x: depois ? 280 : 0
-            width: 200; height: 120
-            borda: depois ? colConf.corVar : "transparent"
-            Slot {
-              id: mg
-              anchors { top: parent.top; topMargin: 8; horizontalCenter: parent.horizontalCenter }
-              width: 72; height: 72; tam: 64
-              ic: !colConf.pc ? 0 : Number(grande.depois ? colConf.pc.d : colConf.pc.i)
-            }
-            TibiaText {
-              anchors { top: mg.bottom; topMargin: 4; left: parent.left; right: parent.right; leftMargin: 6; rightMargin: 6 }
-              horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-              text: !colConf.pc ? "" : (grande.depois ? colConf.pc.dn : colConf.pc.n)
-              color: grande.depois ? colConf.corVar : raiz.branco
-            }
-          }
+        width: 560; height: 40
+        TibiaText {
+          x: 30; y: 6; width: 240; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+          text: colConf.pc ? colConf.pc.n : ""; color: raiz.branco
         }
         TibiaText {
-          id: setaGrande
-          anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 40 }
-          text: ">>"; color: raiz.dourado; font.bold: true; font.pixelSize: 13
-        }
-        TibiaText {
-          anchors { horizontalCenter: parent.horizontalCenter; top: setaGrande.bottom; topMargin: 4 }
-          text: !colConf.pc ? "" : (colConf.pc.s === "elmo" ? "Elmo" : "Arma"); color: raiz.cinza
+          x: 290; y: 6; width: 240; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+          text: colConf.pc ? colConf.pc.dn : ""; color: colConf.corVar
         }
       }
-      Item { width: 1; height: 12 }
-      TibiaText {
+      // o que a forja gasta
+      Row {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: raiz.dados && raiz.dados.et === "primeira" ? "CUSTO: AS CHAMAS DA RIME" : "CUSTO DA 2ª PEÇA"
-        color: raiz.cinzaCap; font.bold: true
-      }
-      Item { width: 1; height: 6 }
-      Flow {
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: 3 * 180 + 2 * 6
-        spacing: 6
+        spacing: 8
         Repeater {
           model: raiz.dados ? raiz.lista(raiz.dados.cc) : []
-          delegate: Bloco {
-            id: blocoConf
+          delegate: Rectangle {
+            id: gasto
             required property var modelData
-            width: 180; height: 44
-            Slot { x: 4; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; ic: Number(blocoConf.modelData.ic) || 0 }
-            TibiaText { x: 46; y: 7; width: parent.width - 50; elide: Text.ElideRight; text: blocoConf.modelData.q + " " + blocoConf.modelData.n; color: raiz.dourado }
-            TibiaText { x: 46; y: parent.height - 21; width: parent.width - 50; elide: Text.ElideRight; text: blocoConf.modelData.t; color: blocoConf.modelData.ok ? raiz.verde : raiz.vermelho }
+            width: raiz.lista(raiz.dados.cc).length > 3 ? 134 : 160; height: 44
+            color: "#70000000"; border.width: 1; border.color: "#30ffffff"
+            Peca { x: 6; y: 6; ic: Number(gasto.modelData.ic) || 0 }
+            TibiaText { x: 42; y: 7; width: parent.width - 43; elide: Text.ElideRight; text: raiz.nomeMaterial(gasto.modelData, 1); color: raiz.dourado }
+            TibiaText { x: 42; y: 22; width: parent.width - 43; elide: Text.ElideRight; text: "gasta " + gasto.modelData.q; color: raiz.cinza }
           }
         }
       }
-      Item { width: 1; height: 12 }
+      Item { width: 1; height: 10 }
       TibiaText {
-        x: 14; width: parent.width - 28; height: 44
+        x: 14; width: parent.width - 28; height: 32
         horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
         color: "#ff8a6a"
-        text: !colConf.pc ? "" : "Esta será a sua peça estelar de " + (colConf.pc.s === "elmo" ? "elmo" : "arma") + " e não pode ser forjada de novo. "
+        text: !colConf.pc ? "" : (colConf.pc.s === "elmo" ? "Este será o seu elmo estelar e não pode ser forjado de novo. " : "Esta será a sua arma estelar e não pode ser forjada de novo. ")
           + (raiz.dados.et === "primeira" ? "Depois, a bigorna aceita " + (colConf.pc.s === "elmo" ? "a arma" : "o elmo") + " pagando fragmentos das chamas e poeira estelar." : "Depois desta, a bigorna fecha.")
       }
       Item { width: 1; height: 8 }
