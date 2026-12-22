@@ -5,15 +5,12 @@ import "qrc:/qt/qml/qmlcomponents/qml/"
 // Carregado pelo PovTimer.qml. Um botao azul fica logo ACIMA do "B" das outfits (BonusAtivo.qml), ao lado do "E"
 // do painel de combate; sem o painel de combate, fica no canto do minimapa ao lado do B.
 // O servidor e quem decide (data-otservbr-global/scripts/custom/ressonancia/ressonancia_modulo.lua):
-//   leitura: <loginWebService>?ressonancia=<nome> devolve o JSON da tabela valdraken_ressonancia (o mesmo do opcode
-//            249 do OTC): {v=1, sp, ec, d, es, sl, cu, tr, n, s, rg, rgk, ri, rn, r}
-//            opcionais (03/12, servidor antigo nao manda): at (Ativo agora), nd/sd (descricoes longas), ia (investido),
-//            rgt (gold do jogador formatado). Critica de design 03/12: espelha o game_ressonancia do OTC.
-//   escrita: "!ressonancia ver" / "!ressonancia comprar <n> <F|B|E>" / "!ressonancia trocar <n> <F|B|E>" /
-//            "!ressonancia resetar", pelo chatController.sendKeyword do proprio client (o Chat tem objectName "chat").
-//   21/12/2026: 2o Selo na linha dos Selos. JSON s2 ("F"|"B"|"E"|"", servidor antigo nao manda) e st/ms (pecas
-//            Stellar/Moonsilver). Com o Selo ativo, clicar num Selo apagado manda "!ressonancia selo2 <f|b|e>";
-//            clicar no 2o Selo manda "!ressonancia selo2 limpar".
+//   leitura: <loginWebService>?ressonancia=<nome> devolve o JSON v2 da tabela valdraken_ressonancia (o mesmo do opcode
+//            249 do OTC; ver R.dados em data/libs/systems/ressonancia.lua)
+//   escrita: "!ressonancia ver" / "!ressonancia aprender <no>" / "!ressonancia desfazer <no>" / "!ressonancia resetar" /
+//            "!ressonancia selo2 <f|b|e|limpar>", pelo chatController.sendKeyword do proprio client.
+//   22/12/2026: arvore "Trilha" (21 nos, 12 pontos). nosGeo, linhasGeo e ressonancia/trilha/*.png saem de
+//            _ferramentas/ressonancia-arvore/arte_trilha.py; este arquivo, de fazer_qml.py.
 // Sem este arquivo, o "!ressonancia" continua abrindo as ModalWindows de sempre.
 Item {
   id: raiz
@@ -25,16 +22,20 @@ Item {
   property var chatCtl: null
   property bool aberto: false
   property string aviso: ""
-  property var conf: null       // confirmacao aberta: {tipo, nivel, c}
+  property var conf: null       // confirmacao aberta: {tipo: "desfazer", id} | {tipo: "resetar"}
+  property string sel: ""       // no escolhido
   readonly property color dourado: "#f2d38a"
   readonly property color cinza: "#c0c0c0"
   readonly property color cinzaEsc: "#a8a8a8"
-  readonly property var caminhos: ["F", "B", "E"]
-  readonly property var nomes: ({ F: "Fúria", B: "Bastião", E: "Eco" })
-  readonly property var coresSeg: ({ F: "#9c3434", B: "#4a7f32", E: "#76398a" })   // 10/12: fundo escuro + texto claro nos segmentos
-  readonly property var cores: ({ F: "#ff6a6a", B: "#8fd16a", E: "#c86bd8" })
-  readonly property var icones: ({ F: "furia", B: "bastiao", E: "eco" })
+  readonly property var nomes: ({ F: "Fúria", B: "Bastião", E: "Eco", P: "Ponte" })
+  readonly property var coresSeg: ({ F: "#9c3434", B: "#4a7f32", E: "#76398a", P: "#2f6288" })
+  readonly property var cores: ({ F: "#ff6a6a", B: "#8fd16a", E: "#c86bd8", P: "#6fb7e8" })
+  readonly property var icones: ({ F: "furia", B: "bastiao", E: "eco", P: "ressonancia" })
   readonly property var selos: ({ F: "selo_furia", B: "selo_bastiao", E: "selo_eco" })
+  readonly property var tipos: ({ p: "Nó pequeno", g: "Nó grande", k: "Pedra-chave" })
+  // nosGeo: [id, x, y, forma, raio, cor] | linhasGeo: [de, para, x, y, largura, altura]
+  readonly property var nosGeo: [["F1",170,78,"p",17,"F"], ["F2",290,78,"g",23,"F"], ["F3",415,112,"p",17,"F"], ["F4",415,44,"p",17,"F"], ["F5",540,78,"g",23,"F"], ["F6",670,78,"k",28,"F"], ["B1",170,226,"p",17,"B"], ["B2",290,226,"g",23,"B"], ["B3",415,260,"p",17,"B"], ["B4",415,192,"p",17,"B"], ["B5",540,226,"g",23,"B"], ["B6",670,226,"k",28,"B"], ["E1",170,374,"p",17,"E"], ["E2",290,374,"g",23,"E"], ["E3",415,408,"p",17,"E"], ["E4",415,340,"p",17,"E"], ["E5",540,374,"g",23,"E"], ["E6",670,374,"k",28,"E"], ["EF",800,226,"p",17,"P"], ["BE",300,300,"p",17,"P"], ["FB",300,152,"p",17,"P"]]
+  readonly property var linhasGeo: [["C","F1",73,73,102,129], ["F1","F2",165,73,130,10], ["F2","F3",285,73,135,44], ["F2","F4",285,39,135,44], ["F3","F5",410,73,135,44], ["F4","F5",410,39,135,44], ["F5","F6",535,73,140,10], ["C","B1",90,221,85,10], ["B1","B2",165,221,130,10], ["B2","B3",285,221,135,44], ["B2","B4",285,187,135,44], ["B3","B5",410,221,135,44], ["B4","B5",410,187,135,44], ["B5","B6",535,221,140,10], ["C","E1",73,250,102,129], ["E1","E2",165,369,130,10], ["E2","E3",285,369,135,44], ["E2","E4",285,335,135,44], ["E3","E5",410,369,135,44], ["E4","E5",410,335,135,44], ["E5","E6",535,369,140,10], ["F4","EF",410,3,395,228], ["EF","E3",410,221,395,236], ["E4","BE",295,295,125,50], ["BE","B3",295,255,125,50], ["B4","FB",295,147,125,50], ["FB","F3",295,107,125,50]]
 
   onVisibleChanged: if (!visible) { aberto = false; conf = null }
 
@@ -151,8 +152,9 @@ Item {
       if (x.status !== 200) { raiz.aviso = "Servidor não respondeu (" + x.status + ")."; return; }
       try {
         var d = JSON.parse(x.responseText);
-        if (!d || d.v !== 1 || !d.n) { raiz.aviso = "Ainda sem dados: entre no jogo de novo."; return; }
+        if (!d || d.v !== 2 || !d.nos) { raiz.aviso = "Ainda sem dados: entre no jogo de novo."; return; }
         raiz.dados = d;
+        if (!raiz.geo(raiz.sel)) raiz.sel = raiz.selecaoInicial();
         raiz.aviso = "";
       } catch (e) {
         raiz.aviso = "Resposta inválida do servidor.";
@@ -196,73 +198,53 @@ Item {
   }
 
   // ---------------------------------------------------------------- estado (tudo vem pronto do servidor)
-  function es() { return dados && dados.es ? dados.es : "" }
-  function despertou() { return dados && dados.d === 1 }
-  function texto(nivel, c) { return dados && dados.n && dados.n[nivel - 1] ? (dados.n[nivel - 1][c] || "") : "" }
-  function custoNivel(nivel) { return dados && dados.cu ? (dados.cu[nivel - 1] || 0) : 0 }
-  function custoTroca(nivel) { return dados && dados.tr ? (dados.tr[nivel - 1] || 0) : 0 }
-  function ecos() { return dados ? (dados.ec || 0) : 0 }
-  // "escolhido" | "outro" (comprado, outro no) | "proximo" | "bloqueado"
-  function estado(nivel, c) {
-    if (!despertou()) return "bloqueado";
-    var e = es();
-    if (nivel <= e.length) return e.charAt(nivel - 1) === c ? "escolhido" : "outro";
-    if (nivel === e.length + 1) return "proximo";
-    return "bloqueado";
+  function num(v) { var n = Number(v); return isNaN(n) ? 0 : n }
+  function campo(k) { return dados ? num(dados[k]) : 0 }
+  function despertou() { return campo("d") === 1 }
+  function ecos() { return campo("ec") }
+  function noDe(id) { return dados && dados.nos && dados.nos[id] ? dados.nos[id] : ({}) }
+  function geo(id) { for (var i = 0; i < nosGeo.length; i++) if (nosGeo[i][0] === id) return nosGeo[i]; return null }
+  function selecaoInicial() {
+    for (var i = 0; i < nosGeo.length; i++) if (num(noDe(nosGeo[i][0]).s) === 1) return nosGeo[i][0];
+    return "F1";
   }
-  function clicar(nivel, c) {
-    var st = estado(nivel, c);
-    if (st === "outro" || st === "proximo") conf = { tipo: st === "outro" ? "trocar" : "comprar", nivel: nivel, c: c };
+  function tem(id) { return id === "C" || num(noDe(id).s) === 2 }
+  // 2a pedra-chave: nao gasta ponto e so age com peca Stellar
+  function segunda(g) { return !!(dados && g && g[3] === "k" && dados.s2 === g[5] && dados.pk !== g[0]) }
+  function pct2() { var s = campo("st"); return s >= 2 ? 75 : (s === 1 ? 50 : 0) }
+  function usados() {
+    var l = [];
+    for (var i = 0; i < nosGeo.length; i++) if (num(noDe(nosGeo[i][0]).s) === 2) l.push(nosGeo[i]);
+    return l;
   }
-  function seloDe(s) { return (s.length === 5 && s === s.charAt(0).repeat(5)) ? s.charAt(0) : "" }
-  // descricao longa do no (nd, 03/12) com volta para o texto curto
-  function descNo(nivel, c) {
-    var nd = dados && dados.nd ? dados.nd[nivel - 1] : null;
-    return (nd && nd[c]) ? nd[c] : texto(nivel, c);
-  }
-  function descSelo(c) {
-    if (dados && dados.sd && dados.sd[c]) return dados.sd[c];
-    return dados && dados.s ? (dados.s[c] || "") : "";
-  }
-  // investido: o servidor manda em "ia"; servidor antigo: soma os custos dos niveis comprados
-  function investido() {
-    if (dados && typeof dados.ia === "number") return dados.ia;
-    var t = 0, n = es().length;
-    for (var i = 1; i <= n; i++) t += custoNivel(i);
-    return t;
-  }
-  // custo do proximo nivel (0 = nada a comprar)
-  function proximoCusto() { return (despertou() && es().length < 5) ? custoNivel(es().length + 1) : 0 }
-  // dica do card: "Furia: <descricao>\n<o que o clique faz>"
-  function dicaNo(nivel, c) {
-    var st = estado(nivel, c), d = nomes[c] + ": " + descNo(nivel, c) + "\n", e = ecos();
-    function custoDica(verbo, custo) {
-      if (e >= custo) return "Clique para " + verbo + " (" + custo + " Ecos).";
-      return "Clique para ver. Custa " + custo + " Ecos: faltam " + (custo - e) + ".";
-    }
-    if (!despertou()) return d + "Desperte a spell no 5º reset para abrir a Ressonância.";
-    if (st === "escolhido") return d + "Escolhido.";
-    if (st === "outro") return d + custoDica("trocar para " + nomes[c], custoTroca(nivel));
-    if (st === "proximo") return d + custoDica("comprar", custoNivel(nivel));
-    return d + "Compre o nível anterior primeiro.";
-  }
-  // 2o Selo (21/12): so com o Selo ativo e servidor que manda "s2"
-  function com2() { return !!(dados && typeof dados.s2 === "string" && dados.sl) }
-  function selo2() { return dados && typeof dados.s2 === "string" ? dados.s2 : "" }
-  function pct2() { var s = dados ? (dados.st || 0) : 0; return s >= 2 ? 75 : (s === 1 ? 50 : 0) }
-  readonly property string regra2: "2º Selo: com peça Stellar equipada ele também age, a 50% (1 peça) ou 75% (2 peças).\nEfeitos de ligar/desligar só com as 2 peças."
-  function clicarSelo2(c) {
-    if (!com2() || dados.sl === c) return;
-    var cmd = { F: "f", B: "b", E: "e" };
-    acao("!ressonancia selo2 " + (selo2() === c ? "limpar" : cmd[c]));
-  }
-  function dicaSelo(c) {
-    var ativo = dados && dados.sl === c, d = "Selo de " + nomes[c] + ": " + descSelo(c) + "\n";
-    if (ativo) return d + "Ativo.";
-    if (com2() && selo2() === c)
-      return d + "Escolhido como 2º Selo: vale " + pct2() + "% agora" + (pct2() === 0 ? " (falta peça Stellar equipada)" : "") + ".\n" + regra2 + "\nClique para tirar.";
-    if (com2()) return d + "Clique para escolher como 2º Selo.\n" + regra2;
-    return d + "Acende sozinho quando os 5 níveis estiverem em " + nomes[c] + ".";
+  // o que o botao do no escolhido faz agora: {rotulo, texto, cor, pode, cmd | conf}
+  function agir() {
+    var g = geo(sel), n = noDe(sel), s = num(n.s), e = ecos();
+    var a = { rotulo: "Aprender", texto: "", cor: "#a8a8a8", pode: false };
+    if (!g || !dados) return a;
+    if (!despertou()) { a.texto = "Abre no 5º reset, quando a spell desperta."; return a; }
+    if (g[3] === "k" && dados.pk && dados.pk !== sel) {
+      var ja = dados.s2 === g[5], p = pct2();
+      a.rotulo = ja ? "Tirar 2ª" : "Usar como 2ª"; a.pode = true;
+      a.texto = p > 0 ? "2ª pedra-chave: vale " + p + "% com o seu Stellar." : "2ª pedra-chave: 50% com 1 peça Stellar, 75% com 2.";
+      a.cor = (ja && p === 0) ? "#ff6a6a" : "#f2d38a";
+      a.cmd = "!ressonancia selo2 " + (ja ? "limpar" : g[5].toLowerCase());
+    } else if (s === 2) {
+      a.rotulo = "Desfazer";
+      if (n.m) { a.texto = n.m; return a; }
+      var df = campo("df");
+      a.pode = e >= df;
+      a.texto = a.pode ? "Custa " + df + " Ecos. O ponto fica livre." : "Custa " + df + " Ecos. Faltam " + (df - e) + ".";
+      if (!a.pode) a.cor = "#ff6a6a";
+      a.conf = { tipo: "desfazer", id: sel };
+    } else if (s === 1) {
+      var cu = campo("cu");
+      a.pode = e >= cu;
+      a.texto = cu <= 0 ? "Usa o seu ponto livre." : (a.pode ? "Custa " + cu + " Ecos." : "Custa " + cu + " Ecos. Faltam " + (cu - e) + ".");
+      a.cor = a.pode ? "#8fd16a" : "#ff6a6a";
+      a.cmd = "!ressonancia aprender " + sel.toLowerCase();
+    } else a.texto = n.m || "";
+    return a;
   }
   readonly property string guiaUrl: "https://valdraken.com.br/?guia-ressonancia"
 
@@ -274,33 +256,6 @@ Item {
     if (!p.parent || (p === painel && movido)) return;
     p.x = Math.max(0, Math.round((p.parent.width - p.width) / 2));
     p.y = Math.max(0, Math.round((p.parent.height - p.height) / 2));
-  }
-
-  // "Rotulo antes -> depois" | "+N% resto" | "Rotulo -N%" -> {rot, antes, depois}; texto corrido -> null
-  function partes(t) {
-    t = t || "";
-    var m = t.match(/^(.*?)\s*->\s*(.+)$/);
-    if (m && m[1].length) {
-      var mm = m[1].match(/^(.*?)\s*(\S+)$/);
-      if (mm) {
-        var rot = mm[1].replace(/[:\s]+$/, "");
-        return { rot: rot.length ? rot : "Efeito", antes: mm[2], depois: m[2] };
-      }
-    }
-    m = t.match(/^([+-]\d[\d,]*%?)\s+(.+)$/);
-    if (m && m[2].length <= 24 && m[2].indexOf(" e ") < 0) {
-      var r2 = m[2].replace(/^de /, "");
-      return { rot: r2.charAt(0).toUpperCase() + r2.substring(1), antes: "", depois: m[1] };
-    }
-    m = t.match(/^(.*?)\s+([+-]\d[\d,]*%?)$/);
-    if (m && m[1].length && m[1].length <= 24 && !/[;,]/.test(m[1]) && m[1].indexOf(" e ") < 0)
-      return { rot: m[1], antes: "", depois: m[2] };
-    return null;
-  }
-  function plano(t) {
-    var p = partes(t);
-    if (!p) return t || "";
-    return p.rot + "\n" + (p.antes.length ? p.antes + "  >  " : "") + p.depois;
   }
 
   // quadro afundado (escuro, sombra em cima/esquerda, luz embaixo/direita)
@@ -339,142 +294,51 @@ Item {
     }
   }
 
+  // no da trilha: a imagem ja traz a borda e o brilho; so o miolo recebe o clique
   component No: Item {
     id: no
-    property int nivel: 1
-    property string c: "F"
-    property bool ehSelo: false
+    property var g: ["F1", 0, 0, "p", 17, "F"]
     // componente inline nao enxerga os ids do arquivo: quem cria passa a raiz
     property var r: null
-    // Selo: "escolhido" (o Selo ativo) | "segundo" (o 2o Selo, 21/12) | "outro"
-    readonly property string st: !r ? "bloqueado" : ehSelo ? (no.r.dados && no.r.dados.sl === c ? "escolhido" : (no.r.com2() && no.r.selo2() === c ? "segundo" : "outro")) : no.r.estado(nivel, c)
-    readonly property string txt: !r ? "" : ehSelo ? (r.dados && r.dados.s ? (r.dados.s[c] || "") : "") : r.texto(nivel, c)
-    // o Selo mostra o texto inteiro no corpo (nome sempre na faixa); os niveis separam rotulo e numeros
-    readonly property var pt: r && !ehSelo ? r.partes(txt) : null
-    readonly property bool clicavel: ehSelo ? (!!r && r.com2() && st !== "escolhido") : (st === "outro" || st === "proximo")
-    width: 206; height: 66
-
-    TibiaFrame2PixelUpFilled { anchors.fill: parent; source: "qrc:/images/2pixel-up-frame-borderimage.png"; opacity: ma.containsMouse && no.clicavel ? 1 : 0.8 }
-    Rectangle { x: 2; y: 2; width: parent.width - 4; height: 17; color: "#60000000" }
-    // faixa: o rotulo do efeito (o nome do caminho ja esta no cabecalho da coluna); texto livre e Selo mantem o nome
-    TibiaText {
-      anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 18 }
-      y: 3
-      horizontalAlignment: Text.AlignHCenter
-      elide: Text.ElideRight
-      text: !no.r ? "" : (no.ehSelo ? (no.st === "segundo" ? "2º " : "") + "Selo de " + no.r.nomes[no.c] : (no.pt ? no.pt.rot : no.r.nomes[no.c]))
-      color: no.r ? no.r.cores[no.c] : "#ffffff"
-      font.bold: true
-    }
-    TibiaText { visible: no.st === "escolhido"; anchors.right: parent.right; anchors.rightMargin: 5; y: 2; text: "✔"; color: "#6ad16a"; font.bold: true }
-    // cadeado no trancado: o card continua legivel para planejar
+    readonly property var d: r ? r.noDe(g[0]) : ({})
+    readonly property int s: r ? r.num(d.s) : 0
+    readonly property bool seg2: r ? r.segunda(g) : false
+    readonly property bool aceso: s === 2 || seg2
+    readonly property int lado: g[3] === "k" ? 88 : (g[3] === "g" ? 68 : 56)
+    readonly property int ico: g[3] === "k" ? 34 : (g[3] === "g" ? 30 : 22)
+    x: g[1] - lado / 2; y: g[2] - lado / 2
+    width: lado; height: lado
+    Image { anchors.fill: parent; source: no.r ? no.r.img("trilha/no-" + no.g[3] + "-" + (no.aceso ? no.g[5] : (no.s === 1 ? "ok" : "off"))) : "" }
+    Image { anchors.fill: parent; visible: !!no.r && (no.r.sel === no.g[0] || ma.containsMouse); opacity: no.r && no.r.sel === no.g[0] ? 1 : 0.4; source: no.r ? no.r.img("trilha/sel-" + no.g[3]) : "" }
     Image {
-      visible: no.st === "bloqueado"
-      anchors.right: parent.right; anchors.rightMargin: 5; y: 3
-      width: 13; height: 13
-      source: no.r ? no.r.img("bloqueado") : ""
+      anchors.centerIn: parent
+      width: no.ico; height: no.ico
+      opacity: no.aceso ? 1 : (no.s === 1 ? 0.7 : 0.32)
+      source: no.r ? no.r.img(no.g[3] === "k" ? no.r.selos[no.g[5]] : no.r.icones[no.g[5]]) : ""
       smooth: true; mipmap: true
     }
-    Fundo {
-      id: ic
-      x: 6; y: 22; width: 38; height: 38
-      Image {
-        anchors.fill: parent; anchors.margins: 3
-        source: no.r ? no.r.img(no.ehSelo ? no.r.selos[no.c] : no.r.icones[no.c]) : ""
-        smooth: true; mipmap: true
-      }
-    }
-    // texto corrido (efeito sem antes/depois)
     TibiaText {
-      visible: !no.pt
-      anchors { left: ic.right; right: parent.right; top: ic.top; leftMargin: 7; rightMargin: 6 }
-      text: no.txt
-      color: "#d8d8d8"
-      font.bold: true
-      wrapMode: Text.WordWrap
-      maximumLineCount: 3
-      elide: Text.ElideRight
-    }
-    // antes > depois no meio, na altura do icone (o rotulo foi para a faixa)
-    TibiaText {
-      id: tAntes
-      visible: !!no.pt
-      anchors { left: ic.right; verticalCenter: ic.verticalCenter; leftMargin: 7 }
-      width: 70
-      horizontalAlignment: Text.AlignRight
-      text: no.pt ? no.pt.antes : ""
-      color: "#9a9a9a"
-      font.bold: true
-    }
-    TibiaText {
-      id: tSeta
-      visible: !!(no.pt && no.pt.antes.length)
-      anchors { left: tAntes.right; top: tAntes.top }
-      width: 18
-      horizontalAlignment: Text.AlignHCenter
-      text: ">"
-      color: "#f2d38a"
-      font.bold: true
-    }
-    TibiaText {
-      visible: !!no.pt
-      anchors { left: tSeta.right; right: parent.right; top: tAntes.top; rightMargin: 6 }
-      text: no.pt ? no.pt.depois : ""
-      color: no.r ? no.r.cores[no.c] : "#ffffff"
-      font.bold: true
-      elide: Text.ElideRight
-    }
-    Rectangle {
-      anchors.fill: parent
-      color: "transparent"
-      border.width: 1
-      border.color: (no.st === "escolhido" || no.st === "segundo") && no.r ? no.r.cores[no.c] : "transparent"
-    }
-    Rectangle {
-      anchors.fill: parent; anchors.margins: 1
-      // veus leves (critica 03/12): trancado ainda legivel; Selo apagado neutro, sem cara de "trocavel"
-      // 2o Selo: aceso se ja vale algo (peca Stellar), meio apagado se ainda vale 0%
-      color: no.ehSelo ? (no.st === "escolhido" ? "transparent" : (no.st === "segundo" ? (no.r && no.r.pct2() > 0 ? "transparent" : "#30000000") : "#40000000"))
-        : (no.st === "bloqueado" ? "#48000000" : (no.st === "outro" ? "#30000000" : "transparent"))
+      anchors.horizontalCenter: parent.horizontalCenter
+      // F1: a linha que sai do centro cortaria o nome embaixo do no, entao ele vai em cima
+      y: no.g[0] === "F1" ? no.lado / 2 - no.g[4] - 17 : no.lado / 2 + (no.g[3] === "k" ? 34 : no.g[4] + 2)
+      text: (no.seg2 ? "2ª: " : "") + (no.d.n || "")
+      color: no.aceso && no.r ? no.r.cores[no.g[5]] : (no.s === 1 ? "#e2dbe8" : "#8d8397")
+      // a linha da ponte Furia-Eco passa atras destes nomes
+      Rectangle { visible: no.g[0] === "EF" || no.g[0] === "E3"; anchors.fill: parent; z: -1; color: no.g[0] === "EF" ? "#17111d" : "#25182c" }
     }
     MouseArea {
       id: ma
-      anchors.fill: parent
+      anchors.centerIn: parent
+      width: 2 * no.g[4] + 6; height: width
       hoverEnabled: true
-      cursorShape: no.clicavel ? Qt.PointingHandCursor : Qt.ArrowCursor
-      // o Selo nao se compra (acende sozinho); com o Selo ativo, os outros dois escolhem o 2o Selo (21/12)
-      onClicked: if (no.r) { if (no.ehSelo) no.r.clicarSelo2(no.c); else no.r.clicar(no.nivel, no.c) }
+      cursorShape: Qt.PointingHandCursor
+      onClicked: if (no.r) { no.r.sel = no.g[0]; if (no.r.dados) { var c = Object.assign({}, no.r.dados); c.r = undefined; no.r.dados = c } }
     }
     Dica {
       r: no.r
       alvo: no
       ativo: ma.containsMouse
-      text: !no.r ? "" : (no.ehSelo ? no.r.dicaSelo(no.c) : no.r.dicaNo(no.nivel, no.c))
-    }
-  }
-
-  // placa do nivel: afundada, "Nivel N" / acao / icone + custo
-  component Placa: Fundo {
-    id: pl
-    property string rot: ""
-    property string acao: ""
-    property string custo: ""
-    property color corRot: "#f2d38a"
-    property color corCusto: "#a8a8a8"
-    property var r: null
-    property string dica: ""
-    width: 76; height: 66
-    MouseArea { id: plMa; anchors.fill: parent; hoverEnabled: pl.dica.length > 0 }
-    Dica { r: pl.r; alvo: pl; ativo: plMa.containsMouse; text: pl.dica }
-    TibiaText { id: pRot; anchors.horizontalCenter: parent.horizontalCenter; y: 8; text: pl.rot; color: pl.corRot; font.bold: true }
-    TibiaText { id: pAcao; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: pRot.bottom; anchors.topMargin: 2; text: pl.acao; color: "#8a8a8a" }
-    Row {
-      visible: pl.custo.length > 0
-      anchors.horizontalCenter: parent.horizontalCenter
-      anchors.top: pAcao.bottom; anchors.topMargin: 3
-      spacing: 4
-      Image { width: 14; height: 14; source: pl.r ? pl.r.img("eco_corrompido") : ""; smooth: true; mipmap: true }
-      TibiaText { text: pl.custo; color: pl.corCusto; font.bold: true }
+      text: (no.d.n || "") + "\n" + (no.d.e || "") + (no.d.x ? "\nEm troca: " + no.d.x : "")
     }
   }
 
@@ -492,7 +356,7 @@ Item {
       wrapMode: Text.WordWrap
       maximumLineCount: 3
       elide: Text.ElideRight
-      text: ld.r ? ld.r.plano(ld.l.texto || "") : ""
+      text: ld.l.texto || ""
       color: "#d0d0d0"
     }
   }
@@ -509,7 +373,7 @@ Item {
     z: 10000
     caption: "Ressonância"
     source: "qrc:/images/skin/classic/dialog-frame-borderimage.png"
-    width: 734 + 2 * marginsToContent
+    width: 1130 + 2 * marginsToContent
     height: rodape.y + rodape.height + marginsToContent
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
@@ -527,112 +391,91 @@ Item {
     TibiaFrame2PixelUpFilledWithCaption {
       id: secSpell
       anchors { left: parent.left; top: parent.top; leftMargin: painel.marginsToContent; topMargin: painel.topMarginToContent }
-      width: 482; height: 126
+      width: 566; height: captionHeight + 54
       caption: "Spell despertada"
       source: "qrc:/images/2pixel-up-frame-borderimage.png"
       Fundo {
         id: icSpell
-        x: 8; y: secSpell.captionHeight + 4; width: 62; height: 62
-        Image { anchors.fill: parent; anchors.margins: 4; source: raiz.img("despertar"); smooth: true; mipmap: true }
+        x: 8; y: secSpell.captionHeight + 5; width: 42; height: 42
+        Image { anchors.centerIn: parent; width: 38; height: 38; source: raiz.dados && raiz.dados.ic ? raiz.img("trilha/icone-" + raiz.dados.ic) : ""; smooth: true; mipmap: true }
       }
       TibiaText {
         id: tSpell
-        anchors { left: icSpell.right; top: icSpell.top; leftMargin: 10; topMargin: 4 }
+        anchors { left: icSpell.right; top: icSpell.top; leftMargin: 10 }
         text: raiz.dados ? (raiz.dados.sp || "") : "Carregando..."
         color: raiz.dourado
         font.bold: true
         font.pixelSize: 13
       }
       TibiaText {
-        id: tSub
-        anchors { left: tSpell.left; top: tSpell.bottom; topMargin: 2 }
+        anchors { right: parent.right; rightMargin: 10; top: tSpell.top; topMargin: 1 }
         color: raiz.cinzaEsc
         text: {
           if (!raiz.dados) return "";
-          if (!raiz.despertou()) return "Abre no 5º reset, quando a spell desperta.";
-          var n = raiz.es().length;
-          if (raiz.dados.sl) return "Selo de " + raiz.nomes[raiz.dados.sl] + " ativo  -  " + n + " de 5 níveis";
-          return n + " de 5 níveis  -  5 no mesmo caminho abrem o Selo";
+          if (!raiz.despertou()) return "Abre no 5º reset";
+          var livres = raiz.campo("pt") - raiz.campo("us");
+          return raiz.campo("us") + " de " + raiz.campo("mx") + " pontos" + (livres > 0 ? "  -  " + livres + (livres > 1 ? " livres" : " livre") : "")
+            + (raiz.dados.pk ? "  -  " + (raiz.noDe(raiz.dados.pk).n || "") : "");
         }
       }
-      // segmentos com o nome do caminho (nao depende so da cor: vermelho x verde)
+      // 12 segmentos: a cor diz o caminho; o ponto livre fica dourado
       Fundo {
-        id: barraSpell
-        anchors { left: tSpell.left; top: tSub.bottom; topMargin: 4 }
-        width: 392; height: 22
+        anchors { left: tSpell.left; right: parent.right; rightMargin: 10; bottom: icSpell.bottom }
+        height: 20
         Row {
-          anchors.fill: parent; anchors.margins: 3
-          spacing: 3
+          id: segs
+          anchors.fill: parent; anchors.margins: 4
+          spacing: 4
+          readonly property var lista: raiz.usados()
           Repeater {
-            model: 5
+            model: 12
             delegate: Rectangle {
-              id: seg
               required property int index
-              readonly property string cam: index < raiz.es().length ? raiz.es().charAt(index) : ""
-              width: 74; height: 16
-              color: cam.length ? raiz.coresSeg[cam] : "#3a3a3a"
-              TibiaText {
-                anchors.centerIn: parent
-                visible: seg.cam.length > 0
-                text: seg.cam.length ? raiz.nomes[seg.cam] : ""
-                color: "#f4f4f4"
-                font.bold: true
-              }
+              readonly property var g: index < segs.lista.length ? segs.lista[index] : null
+              width: (segs.width - 44) / 12; height: segs.height
+              color: g ? raiz.coresSeg[g[5]] : (index < raiz.campo("pt") ? "#a88a3a" : "#3a3a3a")
             }
           }
         }
-      }
-      // o que a arvore da hoje, somado pelo servidor ("at", 03/12)
-      TibiaText {
-        id: tAtivo
-        readonly property var itens: raiz.dados && Array.isArray(raiz.dados.at) ? raiz.dados.at : []
-        anchors { left: icSpell.left; right: parent.right; top: barraSpell.bottom; topMargin: 4; rightMargin: 10 }
-        wrapMode: Text.WordWrap
-        maximumLineCount: 2
-        elide: Text.ElideRight
-        text: itens.length ? "Ativo agora: " + itens.join(", ") : (raiz.despertou() ? "Nenhum nível comprado ainda." : "")
-        color: itens.length ? "#d0d0d0" : "#8a8a8a"
-        MouseArea { id: maAtivo; anchors.fill: parent; hoverEnabled: tAtivo.itens.length > 0 }
-        Dica { r: raiz; alvo: tAtivo; ativo: maAtivo.containsMouse; text: tAtivo.itens.length ? "Ativo agora:\n" + tAtivo.itens.join("\n") : "" }
       }
     }
 
     // ------------------------------------------------ secao: Ecos
     TibiaFrame2PixelUpFilledWithCaption {
       id: secEcos
-      anchors { left: secSpell.right; leftMargin: 8; right: parent.right; rightMargin: painel.marginsToContent; top: secSpell.top }
-      height: secSpell.height
+      anchors { left: secSpell.right; leftMargin: 6 }
+      y: secSpell.y
+      width: 296; height: secSpell.height
       caption: "Ecos Corrompidos"
       source: "qrc:/images/2pixel-up-frame-borderimage.png"
       Fundo {
         id: icEco
-        x: 8; y: secEcos.captionHeight + 4; width: 62; height: 62
-        Image { anchors.fill: parent; anchors.margins: 4; source: raiz.img("eco_corrompido"); smooth: true; mipmap: true }
+        x: 8; y: secEcos.captionHeight + 5; width: 42; height: 42
+        Image { anchors.fill: parent; anchors.margins: 3; source: raiz.img("eco_corrompido"); smooth: true; mipmap: true }
       }
-      // progresso ate a proxima compra ("37 / 100" com preenchimento roxo); sem nada a comprar, so o numero
       TibiaText {
         id: tTem
-        anchors { left: icEco.right; top: icEco.top; leftMargin: 10; topMargin: 6 }
-        text: raiz.proximoCusto() > 0 ? "Para o Nível " + (raiz.es().length + 1) : "Você tem"
+        anchors { left: icEco.right; top: icEco.top; leftMargin: 10; topMargin: 1 }
+        text: raiz.despertou() && raiz.campo("cu") > 0 ? "Próximo ponto" : (raiz.despertou() && raiz.campo("cu") === 0 ? "Você tem um ponto livre" : "Você tem")
         color: raiz.cinzaEsc
       }
       Fundo {
         id: ecosCampo
-        anchors { left: tTem.left; right: parent.right; top: tTem.bottom; topMargin: 6; rightMargin: 8 }
-        height: 24
+        readonly property int custo: raiz.despertou() ? Math.max(0, raiz.campo("cu")) : 0
+        anchors { left: tTem.left; right: parent.right; bottom: icEco.bottom; rightMargin: 10 }
+        height: 22
         Rectangle {
-          visible: raiz.proximoCusto() > 0
+          visible: ecosCampo.custo > 0
           x: 3; y: 3
           height: parent.height - 6
-          width: raiz.proximoCusto() > 0 ? Math.floor((parent.width - 6) * Math.min(1, raiz.ecos() / raiz.proximoCusto())) : 0
+          width: ecosCampo.custo > 0 ? Math.floor((parent.width - 6) * Math.min(1, raiz.ecos() / ecosCampo.custo)) : 0
           color: "#55c86bd8"
         }
         TibiaText {
-          anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-          text: raiz.proximoCusto() > 0 ? raiz.ecos() + " / " + raiz.proximoCusto() : String(raiz.ecos())
-          color: "#d79ae6"
+          anchors.centerIn: parent
+          text: ecosCampo.custo > 0 ? raiz.ecos() + " / " + ecosCampo.custo : String(raiz.ecos())
+          color: "#f0d6f6"
           font.bold: true
-          font.pixelSize: 13
         }
         MouseArea { id: maEcos; anchors.fill: parent; hoverEnabled: true }
         Dica {
@@ -642,102 +485,178 @@ Item {
           text: "Os Ecos Corrompidos caem das criaturas do mapa corrompido do Path of Valdraken\n(expedição, Rush e a Fenda de Ônix de gold), e o fim da corrida dá um bônus.\nSão presos ao personagem. Para gastar, leve-os na mochila: os do depot não contam."
         }
       }
-      TibiaText {
-        anchors { left: ecosCampo.left; right: parent.right; top: ecosCampo.bottom; topMargin: 5; rightMargin: 8 }
-        wrapMode: Text.WordWrap
-        text: "Contam só os Ecos da mochila (o depot não conta)."
-        color: "#8a8a8a"
-      }
     }
 
-    // ------------------------------------------------ secao: caminhos
-    TibiaFrame2PixelUpFilledWithCaption {
-      id: secCaminhos
-      anchors { left: secSpell.left; right: secEcos.right; top: secSpell.bottom; topMargin: 8 }
-      height: linhaSelo.y + linhaSelo.height + 10
-      caption: "Caminhos"
-      source: "qrc:/images/2pixel-up-frame-borderimage.png"
-
-      Row {
-        id: cab
-        x: 8 + 76 + 6
-        y: secCaminhos.captionHeight + 6
-        spacing: 6
+    // ------------------------------------------------ a trilha
+    Fundo {
+      id: moldura
+      anchors { left: secSpell.left; right: secEcos.right; top: secSpell.bottom; topMargin: 6 }
+      height: 464
+      Item {
+        id: tela
+        anchors.centerIn: parent
+        width: 860; height: 460
+        Image { anchors.fill: parent; source: raiz.img("trilha/fundo") }
         Repeater {
-          model: [["F", "Fúria - dano"], ["B", "Bastião - defesa"], ["E", "Eco - efeito"]]
+          model: raiz.linhasGeo
+          delegate: Image {
+            required property var modelData
+            x: modelData[2]; y: modelData[3]; width: modelData[4]; height: modelData[5]
+            visible: raiz.dados !== null && raiz.tem(modelData[0]) && raiz.tem(modelData[1])
+            source: raiz.img("trilha/on-" + modelData[0] + "-" + modelData[1])
+          }
+        }
+        Image { x: 26; y: 196; width: 60; height: 60; source: raiz.dados && raiz.dados.ic ? raiz.img("trilha/sp-" + raiz.dados.ic) : "" }
+        Repeater {
+          model: [["F", 25], ["B", 173], ["E", 321]]
           delegate: TibiaText {
             required property var modelData
-            width: 206
-            horizontalAlignment: Text.AlignHCenter
-            text: modelData[1]
+            anchors { right: tela.right; rightMargin: 138 }
+            y: modelData[1]
+            text: raiz.nomes[modelData[0]]
             color: raiz.cores[modelData[0]]
             font.bold: true
           }
         }
-      }
-
-      Column {
-        id: niveis
-        x: 8
-        anchors.top: cab.bottom; anchors.topMargin: 5
-        spacing: 5
         Repeater {
-          model: [1, 2, 3, 4, 5]
-          delegate: Row {
-            id: linha
-            required property int modelData
-            spacing: 6
-            readonly property bool comprado: modelData <= raiz.es().length
-            readonly property bool proximo: raiz.despertou() && modelData === raiz.es().length + 1
-            Placa {
-              r: raiz
-              rot: "Nível " + linha.modelData
-              acao: linha.comprado ? "troca" : "compra"
-              custo: String(linha.comprado ? raiz.custoTroca(linha.modelData) : raiz.custoNivel(linha.modelData))
-              corRot: linha.comprado ? "#8fd16a" : (linha.proximo ? raiz.dourado : "#8a8a8a")
-              // proximo nivel: custo em vermelho enquanto nao da para pagar
-              readonly property bool falta: linha.proximo && raiz.ecos() < raiz.custoNivel(linha.modelData)
-              corCusto: linha.comprado ? raiz.cinzaEsc : (linha.proximo ? (falta ? "#ff6a6a" : raiz.dourado) : "#6a6a6a")
-              dica: falta ? "Faltam " + (raiz.custoNivel(linha.modelData) - raiz.ecos()) + " Ecos." : ""
+          model: raiz.nosGeo
+          delegate: No { required property var modelData; r: raiz; g: modelData }
+        }
+      }
+    }
+
+    // ------------------------------------------------ o no escolhido
+    TibiaFrame2PixelUpFilledWithCaption {
+      id: secNo
+      anchors { left: secSpell.left; right: secEcos.right; top: moldura.bottom; topMargin: 6 }
+      height: captionHeight + 78
+      caption: "Nó escolhido"
+      source: "qrc:/images/2pixel-up-frame-borderimage.png"
+      readonly property var g: raiz.geo(raiz.sel) || raiz.nosGeo[0]
+      readonly property var d: raiz.noDe(raiz.sel)
+      readonly property var ag: raiz.agir()
+      Fundo {
+        id: icNo
+        x: 8; y: secNo.captionHeight + 5; width: 42; height: 42
+        Image { anchors.fill: parent; anchors.margins: 4; source: raiz.img(secNo.g[3] === "k" ? raiz.selos[secNo.g[5]] : raiz.icones[secNo.g[5]]); smooth: true; mipmap: true }
+      }
+      TibiaText {
+        id: noNome
+        anchors { left: icNo.right; top: icNo.top; leftMargin: 10 }
+        text: secNo.d.n || ""
+        color: raiz.cores[secNo.g[5]]
+        font.bold: true
+      }
+      TibiaText {
+        anchors { right: noTexto.right; top: noNome.top }
+        text: secNo.g[5] === "P" ? "Ponte entre caminhos" : raiz.tipos[secNo.g[3]] + "  -  " + raiz.nomes[secNo.g[5]]
+        color: "#8a8a8a"
+      }
+      TibiaText {
+        id: noTexto
+        anchors { left: noNome.left; top: noNome.bottom; topMargin: 4 }
+        width: 632
+        wrapMode: Text.WordWrap
+        maximumLineCount: 2
+        elide: Text.ElideRight
+        text: secNo.d.e || ""
+        color: "#e0e0e0"
+      }
+      TibiaText {
+        anchors { left: noNome.left; top: noTexto.bottom; topMargin: 3 }
+        width: 632
+        elide: Text.ElideRight
+        text: secNo.d.x ? "Em troca: " + secNo.d.x : ""
+        color: "#ff8a8a"
+      }
+      TibiaButton {
+        id: btAgir
+        anchors { right: parent.right; rightMargin: 10; top: icNo.top }
+        width: 150
+        enabled: secNo.ag.pode
+        text: secNo.ag.rotulo
+        onClicked: {
+          var a = secNo.ag;
+          if (!a.pode) return;
+          if (a.conf) raiz.conf = a.conf;
+          else if (a.cmd) raiz.acao(a.cmd);
+        }
+      }
+      TibiaText {
+        anchors { left: btAgir.left; right: btAgir.right; top: btAgir.bottom; topMargin: 5 }
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        maximumLineCount: 3
+        elide: Text.ElideRight
+        text: secNo.ag.texto
+        color: secNo.ag.cor
+      }
+    }
+
+    // ------------------------------------------------ coluna "Ativo agora": um efeito por linha, em grupos (R.resumo no servidor)
+    TibiaFrame2PixelUpFilledWithCaption {
+      id: secAtivo
+      anchors { left: secEcos.right; leftMargin: 6; right: parent.right; rightMargin: painel.marginsToContent }
+      y: secSpell.y  // por y, nao por ancora: a Central desce 30 px quem esta preso por ancora (vigiarJanelas) e somaria duas vezes
+      height: secNo.y + secNo.height - y
+      caption: "Ativo agora"
+      source: "qrc:/images/2pixel-up-frame-borderimage.png"
+      Column {
+        id: colAtivo
+        readonly property var grupos: ({ d: ["Dano", "#ff6a6a"], p: ["Defesa", "#8fd16a"], c: ["Controle e recursos", "#c86bd8"], e: ["Efeitos especiais", "#f2d38a"], s: ["Seu equipamento", "#6fb7e8"] })
+        // d.at = [{g: grupo, r: rotulo, v: valor, n: 1 se for perda}]; entra um titulo a cada troca de grupo
+        readonly property var itens: {
+          var at = raiz.dados && Array.isArray(raiz.dados.at) ? raiz.dados.at.slice() : [], saida = [], g = "";
+          if (at.length && raiz.campo("si") > 0) at.push({ g: "s", r: "Sintonia", v: "+" + raiz.campo("si") + "%" });
+          for (var i = 0; i < at.length; i++) {
+            if (at[i].g !== g) { g = at[i].g; saida.push({ t: grupos[g] || grupos.e }); }
+            saida.push(at[i]);
+          }
+          if (!saida.length) saida.push({ r: "Nenhum nó aprendido. Cada nó que você aprender aparece aqui.", vazio: 1 });
+          return saida;
+        }
+        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 8; rightMargin: 8; topMargin: secAtivo.captionHeight + 4 }
+        spacing: 2
+        Repeater {
+          model: colAtivo.itens
+          delegate: Item {
+            id: li
+            required property var modelData
+            readonly property bool titulo: modelData.t !== undefined
+            readonly property bool temValor: modelData.v !== undefined
+            width: colAtivo.width
+            height: titulo ? 24 : (temValor ? 20 : tEsp.implicitHeight + 6)
+            TibiaText { visible: li.titulo; x: 0; anchors { bottom: parent.bottom; bottomMargin: 4 } text: li.titulo ? li.modelData.t[0] : ""; color: li.titulo ? li.modelData.t[1] : "#ffffff"; font.bold: true }
+            Rectangle { visible: li.titulo; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; opacity: 0.4; color: li.titulo ? li.modelData.t[1] : "#ffffff" }
+            Fundo {
+              visible: li.temValor
+              anchors.fill: parent
+              TibiaText { anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter } text: li.temValor ? li.modelData.r : ""; color: "#c8c8c8" }
+              TibiaText { anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter } text: li.temValor ? li.modelData.v : ""; color: li.modelData.n === 1 ? "#ff8a8a" : "#ffffff"; font.bold: true }
             }
-            Repeater {
-              model: raiz.caminhos
-              delegate: No { required property string modelData; r: raiz; nivel: linha.modelData; c: modelData }
-            }
+            TibiaText { id: tEsp; visible: !li.titulo && !li.temValor; x: 6; y: 3; width: parent.width - 12; wrapMode: Text.WordWrap; text: visible ? li.modelData.r : ""; color: li.modelData.vazio ? "#8a8a8a" : "#d8d8d8" }
+            MouseArea { id: maLi; anchors.fill: parent; hoverEnabled: li.modelData.g === "s"; enabled: li.modelData.g === "s" }
+            Dica { r: raiz; alvo: li; ativo: maLi.containsMouse; text: li.modelData.g === "s" ? "A Sintonia aumenta a força dos nós.\nOs valores da lista estão sem ela." : "" }
           }
         }
       }
+    }
 
-      TibiaHorizontalSeparator {
-        id: sepSelo
-        anchors { left: parent.left; right: parent.right; top: niveis.bottom; leftMargin: 8; rightMargin: 8; topMargin: 8 }
-      }
-
-      Row {
-        id: linhaSelo
-        x: 8
-        anchors.top: sepSelo.bottom; anchors.topMargin: 8
-        spacing: 6
-        Placa {
-          r: raiz
-          rot: "Selo"
-          acao: !raiz.com2() ? "5 iguais" : (raiz.selo2().length ? "2º: " + raiz.pct2() + "%" : "2º: livre")
-          corRot: raiz.dados && raiz.dados.sl ? raiz.cores[raiz.dados.sl] : raiz.dourado
-          dica: !raiz.com2() ? "" : (raiz.selo2().length
-            ? "2º Selo: " + raiz.nomes[raiz.selo2()] + ", vale " + raiz.pct2() + "% agora.\nClique nele para tirar."
-            : "Clique num Selo apagado para escolher o 2º Selo.\n" + raiz.regra2)
-        }
-        Repeater {
-          model: raiz.caminhos
-          delegate: No { required property string modelData; r: raiz; c: modelData; ehSelo: true }
-        }
-      }
+    // brasao com a logo no meio do titulo e o nome a esquerda, como nas janelas do OTC (a caption fica atras dele: a
+    // Central reconhece a janela por ela)
+    TibiaText { x: painel.marginsToContent; y: Math.round((painel.captionHeight - height) / 2) + 1; text: "Ressonância"; color: "#909090"; font.bold: true; z: 5 }
+    Image {
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: Math.round(painel.captionHeight / 2 - height / 2) + 1
+      width: 145; height: 56
+      source: raiz.img("trilha/brasao")
+      z: 5
     }
 
     // ------------------------------------------------ rodape: Resetar | mensagem afundada | Fechar
     Item {
       id: rodape
-      anchors { left: secCaminhos.left; right: secCaminhos.right; top: secCaminhos.bottom; topMargin: 10 }
+      anchors { left: secSpell.left; right: secAtivo.right; top: secNo.bottom; topMargin: 6 }
       height: 22
       TibiaButton {
         id: btResetar
@@ -745,7 +664,7 @@ Item {
         width: 86
         // so aparece quando ha o que resetar, em tom de perigo (texto proprio para poder ter cor)
         text: ""
-        visible: raiz.despertou() && raiz.es().length > 0
+        visible: raiz.despertou() && raiz.campo("pt") > 0
         onClicked: raiz.conf = { tipo: "resetar" }
         TibiaText { anchors.centerIn: parent; text: "Resetar"; color: "#ff9c8a" }
       }
@@ -772,7 +691,7 @@ Item {
           elide: Text.ElideRight
           font.bold: true
           text: raiz.aviso.length ? raiz.aviso
-            : (raiz.dados && raiz.dados.r ? raiz.dados.r.t : (raiz.despertou() ? "Clique num card para comprar ou trocar." : ""))
+            : (raiz.dados && raiz.dados.r ? raiz.dados.r.t : (raiz.despertou() ? "Clique num nó para ver o efeito." : ""))
           color: raiz.aviso.length ? "#ff8a6a" : (raiz.dados && raiz.dados.r ? (raiz.dados.r.ok ? "#8fd16a" : "#ff6a6a") : "#d0d0d0")
         }
       }
@@ -799,48 +718,35 @@ Item {
 
       readonly property var cf: raiz.conf || ({})
       readonly property bool reset: cf.tipo === "resetar"
-      readonly property bool trocar: cf.tipo === "trocar"
-      readonly property string atual: trocar ? raiz.es().charAt(cf.nivel - 1) : ""
-      readonly property int custo: reset ? 0 : (trocar ? raiz.custoTroca(cf.nivel) : raiz.custoNivel(cf.nivel))
-      readonly property bool ok: reset ? (raiz.dados && raiz.dados.rgk === 1) : raiz.ecos() >= custo
-      readonly property string novo: {
-        if (reset || !cf.c) return "";
-        var e = raiz.es();
-        return trocar ? e.substring(0, cf.nivel - 1) + cf.c + e.substring(cf.nivel) : e + cf.c;
-      }
-      readonly property int ri: raiz.dados ? (raiz.dados.ri || 0) : 0
-      readonly property int ia: raiz.investido()
+      readonly property int custo: raiz.campo("df")
+      readonly property bool ok: reset ? raiz.campo("rgk") === 1 : raiz.ecos() >= custo
+      readonly property bool livre: raiz.campo("rl") === 1
+      readonly property int ri: raiz.campo("ri")
+      readonly property int ia: raiz.campo("ia")
       readonly property int perde: Math.max(0, ia - ri)
+      readonly property var no: raiz.noDe(cf.id || "")
 
-      // teclado: Esc = Cancelar; Enter = confirmar (no reset, acao perigosa, Enter = Cancelar)
+      // teclado: Esc = Cancelar; Enter tambem cancela (as duas acoes perdem Ecos)
       onVisibleChanged: { if (visible) caixa.forceActiveFocus(); else if (painel.visible) painel.forceActiveFocus() }
       Keys.onEscapePressed: (e) => { e.accepted = true; raiz.conf = null }
       Keys.onReturnPressed: (e) => { e.accepted = true; caixa.teclaEnter() }
       Keys.onEnterPressed: (e) => { e.accepted = true; caixa.teclaEnter() }
       function confirmar() {
         if (!caixa.ok) return;
-        var cf = caixa.cf;
-        if (cf.tipo === "resetar") raiz.acao("!ressonancia resetar");
-        else raiz.acao("!ressonancia " + cf.tipo + " " + cf.nivel + " " + cf.c);
+        if (caixa.reset) raiz.acao("!ressonancia resetar");
+        else raiz.acao("!ressonancia desfazer " + String(caixa.cf.id).toLowerCase());
       }
-      function teclaEnter() { if (caixa.reset) raiz.conf = null; else caixa.confirmar() }
+      function teclaEnter() { raiz.conf = null }
 
       readonly property var ladoA: {
-        if (reset) return { cab: "Agora", nome: raiz.es().length + " de 5 níveis", cor: raiz.dourado, texto: ia + " Ecos investidos" };
-        if (trocar) return { cab: "Agora", nome: raiz.nomes[atual], cor: raiz.cores[atual], texto: raiz.texto(cf.nivel, atual) };
-        return { cab: "Agora", nome: "Nenhum", cor: "#8a8a8a", texto: "" };
+        if (reset) return { cab: "Agora", nome: raiz.campo("pt") + " de " + raiz.campo("mx") + " pontos", cor: raiz.dourado, texto: ia + " Ecos investidos" };
+        var g = raiz.geo(cf.id || "");
+        return { cab: "Agora", nome: no.n || "", cor: g ? raiz.cores[g[5]] : raiz.dourado, texto: no.e || "" };
       }
-      readonly property var ladoB: {
-        if (reset) return { cab: "Depois", nome: "0 de 5 níveis", cor: "#ff6a6a", texto: "Volta " + ri + " Ecos para você" };
-        if (!cf.c) return {};
-        return { cab: trocar ? "Troca para" : "Compra", nome: raiz.nomes[cf.c], cor: raiz.cores[cf.c], texto: raiz.texto(cf.nivel, cf.c) };
-      }
-      readonly property string previsao: {
-        // a perda em vermelho (antes parecia ganho)
-        if (reset) return "Você perde " + perde + " Ecos (" + (ia > 0 ? Math.round(perde * 100 / ia) : 0) + "% do investido) e todos os níveis.";
-        var sd = raiz.seloDe(novo), sa = raiz.dados ? (raiz.dados.sl || "") : "";
-        return (sd && sd !== sa) ? "Selo de " + raiz.nomes[sd] + " desbloqueado!" : "";
-      }
+      readonly property var ladoB: reset ? { cab: "Depois", nome: "Árvore vazia", cor: "#ff6a6a", texto: "Voltam " + ri + " Ecos para você" }
+        : { cab: "Depois", nome: "1 ponto livre", cor: raiz.dourado, texto: "Use em outro nó sem gastar Ecos." }
+      readonly property string previsao: !reset ? "" : (livre ? "O primeiro reset é grátis e devolve todos os Ecos."
+        : "Você perde " + perde + " Ecos (" + (ia > 0 ? Math.round(perde * 100 / ia) : 0) + "% do investido).")
 
       Column {
         id: col
@@ -854,7 +760,7 @@ Item {
           horizontalAlignment: Text.AlignHCenter
           font.bold: true
           color: raiz.dourado
-          text: caixa.reset ? "Resetar a Ressonância" : ((raiz.dados ? raiz.dados.sp : "") + "  -  nível " + (caixa.cf.nivel || ""))
+          text: caixa.reset ? "Resetar a Ressonância" : "Desfazer " + (caixa.no.n || "")
         }
         Item {
           width: col.width; height: 92
@@ -877,7 +783,7 @@ Item {
           horizontalAlignment: Text.AlignHCenter
           wrapMode: Text.WordWrap
           font.bold: true
-          color: caixa.reset ? "#ff6a6a" : (caixa.cf.c ? raiz.cores[caixa.cf.c] : "#8fd16a")
+          color: caixa.livre ? "#8fd16a" : "#ff6a6a"
           text: caixa.previsao
         }
         TibiaText { width: col.width; horizontalAlignment: Text.AlignHCenter; color: raiz.cinzaEsc; text: "Custo" }
@@ -897,7 +803,7 @@ Item {
             anchors { left: bIc.right; right: parent.right; top: parent.top; leftMargin: 6; rightMargin: 4; topMargin: 6 }
             color: raiz.dourado
             font.bold: true
-            text: caixa.reset ? ((raiz.dados ? raiz.dados.rg : "") + " de gold") : (caixa.custo + " Ecos")
+            text: caixa.reset ? (caixa.livre ? "Grátis" : (raiz.dados ? raiz.dados.rg : "") + " de gold") : (caixa.custo + " Ecos")
           }
           TibiaText {
             anchors { left: bQ.left; right: parent.right; bottom: parent.bottom; rightMargin: 4; bottomMargin: 6 }
@@ -914,20 +820,13 @@ Item {
           }
         }
         TibiaText {
-          id: cAviso
-          // vermelho so para perda de verdade; informacao vai em cinza
-          readonly property string sa: raiz.dados ? (raiz.dados.sl || "") : ""
-          readonly property bool perdeSelo: !caixa.reset && sa.length > 0 && raiz.seloDe(caixa.novo) !== sa
-          visible: text.length > 0
           width: col.width
           horizontalAlignment: Text.AlignHCenter
           wrapMode: Text.WordWrap
-          color: perdeSelo ? "#ff6a6a" : "#a8a8a8"
-          text: {
-            if (caixa.reset) return "O preço dobra a cada reset no mesmo mês (resets neste mês: " + (raiz.dados ? (raiz.dados.rn || 0) : 0) + ").";
-            if (perdeSelo) return "Você perde o Selo de " + raiz.nomes[sa] + ".";
-            return caixa.trocar ? "Trocar custa 30% do nível. Os outros níveis ficam como estão." : "";
-          }
+          color: "#a8a8a8"
+          text: !caixa.reset ? "Os Ecos do desfazer não voltam."
+            : (caixa.livre ? "Depois deste, o reset custa gold e devolve 25% dos Ecos."
+              : "O preço dobra a cada reset no mesmo mês (resets neste mês: " + raiz.campo("rn") + ").")
         }
         TibiaHorizontalSeparator { width: col.width }
         Row {
@@ -936,7 +835,7 @@ Item {
           TibiaButton {
             width: 86
             enabled: caixa.ok
-            text: caixa.reset ? "Resetar" : (caixa.trocar ? "Trocar" : "Comprar")
+            text: caixa.reset ? "Resetar" : "Desfazer"
             onClicked: caixa.confirmar()
           }
           TibiaButton {

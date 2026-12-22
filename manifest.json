@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.55",
-    "generated":  "2026-12-22T10:57:25-03:00",
-    "count":  11216,
+    "version":  "15.30.56",
+    "generated":  "2026-12-22T13:32:52-03:00",
+    "count":  11276,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -51399,8 +51399,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Ressonancia.qml",
-                      "sha256":  "73f626aa31415ee681f1728f182e13be4fffe521638bfa8dc5cfdec9eacddc06",
-                      "size":  42102
+                      "sha256":  "4e2cc998922bd0f0b17bfce05c662dd46d2ce551ba739ac27cff76c3aac24075",
+                      "size":  39482
                   },
                   {
                       "path":  "bin/valdraken/ressonancia/bastiao.png",
@@ -51461,6 +51461,306 @@
                       "path":  "bin/valdraken/ressonancia/selo_furia.png",
                       "sha256":  "adf378c1e074881e4c0f4862723ca2885a006299d18149e8cf5881551dbd178c",
                       "size":  10729
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/brasao.png",
+                      "sha256":  "f6abe805c2e1b622f168b1cfed19e6e5679afec3d660bb95c53041328b234213",
+                      "size":  7546
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/fundo.png",
+                      "sha256":  "e849244dfa571b9992849161ee1377b7e9435d7cc23912a375e73db3a286782b",
+                      "size":  27041
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/icone-deathecho.png",
+                      "sha256":  "26ed5c8dc03f09d906f4a9bbd968d8fa853611be7d1a707e48ebaf9ee8c1e5a6",
+                      "size":  4086
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/icone-divinebarrage.png",
+                      "sha256":  "768a5be3c5b87b80e17301cc9f272830f0b29d3019f3701840ca9adb75f13e09",
+                      "size":  3936
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/icone-forkedglacier.png",
+                      "sha256":  "c3e71efe3026d53620cd43a412fc4cf9a4d34902772c56798e5bf31149b57a04",
+                      "size":  4988
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/icone-shieldslam.png",
+                      "sha256":  "e0ce4c6e21afa366f7ea008a0bb3b0b01a96ad04a1db82e1ada6a3a554105eba",
+                      "size":  4188
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/icone-thousandfistblows.png",
+                      "sha256":  "e200f4fb68ba3165c409152cef401ec6c3eb6ff2143b2072714fba55e52f3c74",
+                      "size":  4801
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-g-B.png",
+                      "sha256":  "d5de14c69926f7ee802ac8bf94fe4f7516a9d516e708b6d00b0f2e45b99e1f12",
+                      "size":  6743
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-g-E.png",
+                      "sha256":  "6bd34d8f8f9481c82980a291b5f3988a06148f4cae1aea5192de2880cac09374",
+                      "size":  6912
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-g-F.png",
+                      "sha256":  "be78a87f134bd6fa2a2c92b4a47e5da394f0cb0439ced6a80e36f5ab01f2fd4f",
+                      "size":  6234
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-g-off.png",
+                      "sha256":  "c3ad455a6c95bd73cf6ea04fd00a1093b28e23685b72d6317c46e25d7652a01b",
+                      "size":  2731
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-g-ok.png",
+                      "sha256":  "41557ac96adf1793b9d753e3caa348477ffbcd1c71aa9de7bfbd3464b21ff8f4",
+                      "size":  3114
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-g-P.png",
+                      "sha256":  "6d441ea9cb705f8bbc86757dad2d7a7410cc8dca237abc36ec0441c9fc4874b9",
+                      "size":  7015
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-k-B.png",
+                      "sha256":  "f55db9ee1780aec695093670642ab1d82ee14983b905901ebd3e97039197989c",
+                      "size":  4339
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-k-E.png",
+                      "sha256":  "4e2042870b66384a8fe74561b3adbf2646674f9553f694ede3a004354de44479",
+                      "size":  4634
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-k-F.png",
+                      "sha256":  "742853a9d9d77a58c80403833cf04ec8f5ab0f2dfe0c19519fb86342fb8ecb68",
+                      "size":  3986
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-k-off.png",
+                      "sha256":  "2cfa5b84ce16330f87a212b4c54807a414d976915bfe9d38714c1444416dedc2",
+                      "size":  1408
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-k-ok.png",
+                      "sha256":  "f6f7d1a7067aa4367dcebf924a14e3a28716aff2e6ee92f174180e2868e9b499",
+                      "size":  1554
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-k-P.png",
+                      "sha256":  "9d2c1498e38cc4213fed74f79b9f645629b1a1e6c7c6ea7a55f0e79b9563cefc",
+                      "size":  4446
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-p-B.png",
+                      "sha256":  "71143fbf548fde83764039c028ea3d70a8b85dcea6c844bd32d8567536d7c50b",
+                      "size":  5282
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-p-E.png",
+                      "sha256":  "63f0d136a12353ae72ecdb95644f27b347f1f2a5acc9a630fa20230a9d6499b0",
+                      "size":  5383
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-p-F.png",
+                      "sha256":  "9b5af6374355785b18cbc027f3ff91df00e1eece67c21b23ac24afa8c17ac915",
+                      "size":  4855
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-p-off.png",
+                      "sha256":  "cc60cb6c5c23920d75e8e8af1f075512a7fe1880cb94a75cc0414628d03b0b25",
+                      "size":  2076
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-p-ok.png",
+                      "sha256":  "2f43dfe72b922abcc1996b2dc7a9973e929b77855e063cff54571bffd4a9e88f",
+                      "size":  2277
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/no-p-P.png",
+                      "sha256":  "56c279c3a3a8d43182969f7fc56d76da7f49c39e0108f31d24cf696870940f08",
+                      "size":  5447
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-B1-B2.png",
+                      "sha256":  "f8e2b07c1315422254e77ce28f5f2b9cba2ef4f78f2ae46e4e4fc66df0d5d59b",
+                      "size":  444
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-B2-B3.png",
+                      "sha256":  "22016344b42c65738e9f3723b772820c0fd4ac3cb8c9eefb7ba489616f3754c1",
+                      "size":  1902
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-B2-B4.png",
+                      "sha256":  "dced32412964e567b18f201102c56f488cdf6ac29109fba27c782d61cfcddeac",
+                      "size":  1922
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-B3-B5.png",
+                      "sha256":  "dced32412964e567b18f201102c56f488cdf6ac29109fba27c782d61cfcddeac",
+                      "size":  1922
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-B4-B5.png",
+                      "sha256":  "22016344b42c65738e9f3723b772820c0fd4ac3cb8c9eefb7ba489616f3754c1",
+                      "size":  1902
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-B4-FB.png",
+                      "sha256":  "b44ac9662f9068a57070cf14d36e1bcae2b67d03c474dd7876e113867ad452b8",
+                      "size":  1325
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-B5-B6.png",
+                      "sha256":  "665c1ae95aee97f76c22f99f6791e7b998f6a1b23d3d79d3cafcb3d798ec49ae",
+                      "size":  446
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-BE-B3.png",
+                      "sha256":  "c9c77ce527552bbc106f600a283d2a3d9d0fba559dba139522aa29379ca2ca13",
+                      "size":  1352
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-C-B1.png",
+                      "sha256":  "35ed0e1f391a824a8c994d0de8d3646bc0dd2dbb0409164237d2078b766e4a9a",
+                      "size":  313
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-C-E1.png",
+                      "sha256":  "e46cc79b82e32953e43e0098a79af6c934b5b78edc6242e670e9f329249816f8",
+                      "size":  2873
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-C-F1.png",
+                      "sha256":  "42aa9271a4cf3c603bc241410084057d7dec11850eb39292ff23a449de4e173d",
+                      "size":  2346
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-E1-E2.png",
+                      "sha256":  "f21cfc0afa7e2361dcee7ef3404b9ed5fc92cc2cb07e2583181c7384d2be6516",
+                      "size":  439
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-E2-E3.png",
+                      "sha256":  "111cdd4d48ebbe0efe8b167a659d084935c31c5cb1edc4e8a8f5de681dcbdd18",
+                      "size":  1907
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-E2-E4.png",
+                      "sha256":  "9dd423ef380d64e799207dfaeb7bcbb960a2f7c9ea64bd1b87c6823866d85acf",
+                      "size":  2045
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-E3-E5.png",
+                      "sha256":  "9dd423ef380d64e799207dfaeb7bcbb960a2f7c9ea64bd1b87c6823866d85acf",
+                      "size":  2045
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-E4-BE.png",
+                      "sha256":  "b44ac9662f9068a57070cf14d36e1bcae2b67d03c474dd7876e113867ad452b8",
+                      "size":  1325
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-E4-E5.png",
+                      "sha256":  "111cdd4d48ebbe0efe8b167a659d084935c31c5cb1edc4e8a8f5de681dcbdd18",
+                      "size":  1907
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-E5-E6.png",
+                      "sha256":  "3c8d2645e2e902b757d0e505085c50209aee8732063330f75aed97eb0053c2ed",
+                      "size":  439
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-EF-E3.png",
+                      "sha256":  "d2e19b306c790c0823ca72000f111ef108169ff4a3adf550661cec2ccf77086e",
+                      "size":  1482
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-F1-F2.png",
+                      "sha256":  "6c3690462397a6dcdfcb4e34fed64d24706a3b6a994c215d8ba1c5e5a87d65be",
+                      "size":  380
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-F2-F3.png",
+                      "sha256":  "52900af58576eec7f1a4a07bf7a253f549af2ba6812122186801b329985ddde9",
+                      "size":  1430
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-F2-F4.png",
+                      "sha256":  "c131ed31c75f26a98a9d55c9d09e6d33d76ad8f5e454f04ae1901c75ceeaa4a8",
+                      "size":  1446
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-F3-F5.png",
+                      "sha256":  "c131ed31c75f26a98a9d55c9d09e6d33d76ad8f5e454f04ae1901c75ceeaa4a8",
+                      "size":  1446
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-F4-EF.png",
+                      "sha256":  "49b1c0f82dfebdd4faaed0f4ac5efd31f7335a9cbcabadfb3e91bf00b5e88952",
+                      "size":  1496
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-F4-F5.png",
+                      "sha256":  "52900af58576eec7f1a4a07bf7a253f549af2ba6812122186801b329985ddde9",
+                      "size":  1430
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-F5-F6.png",
+                      "sha256":  "e602c6db6bb51dcff9848b48b095f76580818608be52ef561bca5e11eac7e380",
+                      "size":  381
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/on-FB-F3.png",
+                      "sha256":  "c9c77ce527552bbc106f600a283d2a3d9d0fba559dba139522aa29379ca2ca13",
+                      "size":  1352
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/sel-g.png",
+                      "sha256":  "499afdb0c7babca35a72a7772938179ebbf7633a8b9ecb3b8048a3c470a60ea4",
+                      "size":  1701
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/sel-k.png",
+                      "sha256":  "f28e3b5ee607096ef727c24c8b94499d882938c41e322d9f2e444ab540aed1ac",
+                      "size":  629
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/sel-p.png",
+                      "sha256":  "216aefc47a80e2dc3f960a6fa6fb2672ff7c9658f77d2e2aa9ee1c0d3fbf6bee",
+                      "size":  1400
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/sp-deathecho.png",
+                      "sha256":  "f1193cc7ca9ceb2480cc86864245d7031aa4dd3f8b48eac0c14576aa51d54373",
+                      "size":  7883
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/sp-divinebarrage.png",
+                      "sha256":  "3c554dbf7d77685f5cd54b4e3f7e95751f008e843d83674015a899d6262e5469",
+                      "size":  7725
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/sp-forkedglacier.png",
+                      "sha256":  "91e687ac2edece5b9a81b3c6ca3c62f005892e769932cd1ee67cf8b4d163782f",
+                      "size":  9982
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/sp-shieldslam.png",
+                      "sha256":  "8192ad54d968b5e2fb8634b17803734176c0d597859308e66e2b73108f50884b",
+                      "size":  7860
+                  },
+                  {
+                      "path":  "bin/valdraken/ressonancia/trilha/sp-thousandfistblows.png",
+                      "sha256":  "7d5c9ca8ba7948578ed66ad9fbff1e61db8140a98af37a23b1b0abf2cc804fbc",
+                      "size":  9600
                   },
                   {
                       "path":  "bin/valdraken/ressonancia/trocar.png",
