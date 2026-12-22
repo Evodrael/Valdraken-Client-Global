@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.53",
-    "generated":  "2026-12-21T18:09:10-03:00",
-    "count":  11164,
+    "version":  "15.30.54",
+    "generated":  "2026-12-21T23:17:07-03:00",
+    "count":  11171,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50594,8 +50594,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Central.qml",
-                      "sha256":  "48dd4b00dfe1346541dd0cb2072a2863a45f78c37d9c05f26e74b61257ca28cd",
-                      "size":  64801
+                      "sha256":  "9c94ef4edfbff59d4ae9e8fcd82d81ce49bd8b00fbfeaac80ba90596ad1712ed",
+                      "size":  67787
                   },
                   {
                       "path":  "bin/valdraken/central/agenda.png",
@@ -50636,6 +50636,11 @@
                       "path":  "bin/valdraken/central/button-grey-up.png",
                       "sha256":  "0e2b0f8d9f855e85f425691f89fe6bd0318a425ccccbc5dabed2604c609c944e",
                       "size":  6100
+                  },
+                  {
+                      "path":  "bin/valdraken/central/cast.png",
+                      "sha256":  "8625149ef1cf4cd985539d70921e5dede1c8b694057570342165e6b9a1b4c03d",
+                      "size":  1090
                   },
                   {
                       "path":  "bin/valdraken/central/central.png",
@@ -50768,6 +50773,26 @@
                       "size":  2880
                   },
                   {
+                      "path":  "bin/valdraken/central/info-casa.png",
+                      "sha256":  "c8d2e907b6f7f578188194f722ae3458f13a0da38d9171f87a9f8d435e9f9076",
+                      "size":  1091
+                  },
+                  {
+                      "path":  "bin/valdraken/central/info-conta.png",
+                      "sha256":  "ed5342d6a9b35f6bc722a09c6375417aa97e59ab32da1c2b912349d36f224ad4",
+                      "size":  1066
+                  },
+                  {
+                      "path":  "bin/valdraken/central/info-online.png",
+                      "sha256":  "b07b7c8b2362dc101bf298cea139223b5e7bc45e953d17854f4892cf5ad155fd",
+                      "size":  1070
+                  },
+                  {
+                      "path":  "bin/valdraken/central/info-posicao.png",
+                      "sha256":  "bf1f9e072f45cde5d79a2ac370537917fa38bac91f1c33648e5c751e7da95aa2",
+                      "size":  1067
+                  },
+                  {
                       "path":  "bin/valdraken/central/livecoins.png",
                       "sha256":  "697357713e44e21ebaea042fa542cb2c855d667c72cb469ca6afa6436e69a423",
                       "size":  1074
@@ -50813,6 +50838,11 @@
                       "size":  1024
                   },
                   {
+                      "path":  "bin/valdraken/central/rates.png",
+                      "sha256":  "c13f8f36160137853ddcfea259a61186bb4ca058cc65bdd2c12a05e3a51dc2f0",
+                      "size":  1082
+                  },
+                  {
                       "path":  "bin/valdraken/central/reset.png",
                       "sha256":  "d36b7632ec3b2a1fd4c6a882e7c9393c79bf7977c32cbb47ccccaa44a298fc7e",
                       "size":  1098
@@ -50836,6 +50866,11 @@
                       "path":  "bin/valdraken/central/tiers.png",
                       "sha256":  "a515b19c06365c968af1bb76ea89a9b2cbf211f867d4693c2633d448ac4b181d",
                       "size":  1074
+                  },
+                  {
+                      "path":  "bin/valdraken/central/twitch.png",
+                      "sha256":  "2cc58fbb9db9395b69bed091c6c1e0b736e2232b47759c8e35e22a8e91fef53a",
+                      "size":  1045
                   },
                   {
                       "path":  "bin/valdraken/central/vazio.png",

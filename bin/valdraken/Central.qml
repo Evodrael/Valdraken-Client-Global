@@ -72,8 +72,17 @@ Item {
     { id: "passe", n: "Battle Pass", d: "Desafios da season (no client OTC)", cat: 3, so: "otc" },
     { id: "livecoins", n: "Live Coins", d: "Moedas da Twitch", cat: 3, cmd: "!livecoins" }
   ]
-  readonly property var rapidos: [{ n: "Quem está online", pg: "info", aba: "online" }, { n: "Minha posição", pg: "info", aba: "posicao" },
-                                     { n: "Rates e regras", c: "!serverinfo" }, { n: "Todos os comandos", c: "!commands" }]
+  // 21/12/2026, layout C (pedido do Felipe): coluna "Informações" fixa à direita da capa, no lugar dos comandos
+  // rápidos; cada carta abre Informações já na aba. "Servidor" embaixo com Rates e Todos os comandos.
+  readonly property var infos: [
+    { n: "Conta", d: "VIP, bless, reconectar", ic: "info-conta", aba: "conta" },
+    { n: "Casa", d: "Comprar e vender", ic: "info-casa", aba: "casa" },
+    { n: "Cast", d: "Senha e espectadores", ic: "cast", aba: "cast" },
+    { n: "Quem está online", d: "Ativos e treinando", ic: "info-online", aba: "online" },
+    { n: "Minha posição", d: "Suas coordenadas", ic: "info-posicao", aba: "posicao" },
+    { n: "Ao vivo", d: "Lives e Live Coins", ic: "twitch", aba: "aovivo" }
+  ]
+  readonly property var servidor: [{ n: "Rates e regras", c: "!serverinfo" }, { n: "Todos os comandos", c: "!commands" }]
 
   function modulo(id) {
     for (var i = 0; i < modulos.length; i++) if (modulos[i].id === id) return modulos[i];
@@ -523,14 +532,30 @@ Item {
   }
 
   // ---------------------------------------------------------------- janela
-  readonly property int largura: 800
-  readonly property int altura: 560
+  // a capa tem a coluna Informações (200 + vão 6) ao lado da grade de 800; as páginas continuam com 800
+  readonly property int larguraGrade: 800
+  readonly property int larguraInfo: 200
+  readonly property int largura: naCapa ? larguraGrade + 6 + larguraInfo : larguraGrade
+  // capa: dica (18) + grade + vão + rodapé do Fechar (24); páginas: 560 como antes
+  readonly property int altura: naCapa ? Math.max(400, 18 + grade.height + 8 + 24) : 560
 
   TibiaDialogFrameWithCaption {
     id: painel
     parent: raiz.win ? raiz.win.contentItem : raiz
     visible: raiz.aberto
     onVisibleChanged: if (visible) { raiz.movido = false; raiz.centralizar(painel); painel.forceActiveFocus() }
+    // capa (com a coluna) e página têm larguras diferentes: mantém o centro onde estava
+    property real larguraAntes: width
+    onWidthChanged: {
+      // a escala é pelo centro do item: basta deslocar meia diferença
+      if (visible) x = Math.round(x - (width - larguraAntes) / 2);
+      larguraAntes = width;
+    }
+    property real alturaAntes: height
+    onHeightChanged: {
+      if (visible) y = Math.round(y - (height - alturaAntes) / 2);
+      alturaAntes = height;
+    }
     focus: visible
     Keys.onEscapePressed: (e) => { e.accepted = true; raiz.fechar() }
     z: 10000
@@ -566,6 +591,7 @@ Item {
           color: raiz.cinza
         }
         Grid {
+          id: grade
           y: 18; columns: 2; columnSpacing: 6; rowSpacing: 6
           Repeater {
             model: 4
@@ -574,7 +600,7 @@ Item {
               required property int index
               readonly property var itens: raiz.daCategoria(index)
               readonly property int outra: index % 2 === 0 ? index + 1 : index - 1
-              width: (raiz.largura - 6) / 2
+              width: (raiz.larguraGrade - 6) / 2
               height: 26 + Math.max(itens.length, raiz.daCategoria(outra).length) * 35
               titulo: raiz.categorias[index]
               Column {
@@ -607,18 +633,43 @@ Item {
             }
           }
         }
+        // coluna Informações: começa junto com a grade e o "Servidor" termina na linha de baixo dela
         Caixa {
-          x: 0; y: parent.height - 50; width: parent.width - 72; height: 50
-          titulo: "Comandos rápidos"
-          Row {
-            x: 6; y: 22; spacing: 6
+          id: caixaServidor
+          x: raiz.larguraGrade + 6; y: grade.y + grade.height - height; width: raiz.larguraInfo; height: 75
+          titulo: "Servidor"
+          Column {
+            x: 5; y: 22; width: parent.width - 10; spacing: 4
             Repeater {
-              model: raiz.rapidos
+              model: raiz.servidor
               delegate: Cinza {
                 required property var modelData
-                width: 150; height: 22
+                width: parent ? parent.width : 0; height: 22
                 texto: modelData.n
-                onClicado: modelData.pg ? raiz.abrirPagina(modelData.pg, modelData.aba) : raiz.comando(modelData.c)
+                onClicado: raiz.comando(modelData.c)
+              }
+            }
+          }
+        }
+        Caixa {
+          x: raiz.larguraGrade + 6; y: grade.y; width: raiz.larguraInfo; height: caixaServidor.y - 6 - grade.y
+          titulo: "Informações"
+          Column {
+            x: 5; y: 22; width: parent.width - 10; spacing: 3
+            Repeater {
+              model: raiz.infos
+              delegate: Item {
+                id: info
+                required property var modelData
+                width: parent ? parent.width : 0; height: 32
+                Moldura { anchors.fill: parent; source: raiz.img("frame-dark"); opacity: maI.containsMouse ? 1 : 0.85 }
+                Image {
+                  x: 6; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20
+                  source: raiz.img(info.modelData.ic); sourceClipRect: Qt.rect(0, 0, 20, 20); smooth: false
+                }
+                TibiaText { x: 32; y: 3; text: info.modelData.n; color: raiz.dourado; font.bold: true }
+                TibiaText { x: 32; y: 17; width: parent.width - 40; elide: Text.ElideRight; text: info.modelData.d; color: raiz.cinza }
+                MouseArea { id: maI; anchors.fill: parent; hoverEnabled: true; onClicked: raiz.abrirPagina("info", info.modelData.aba) }
               }
             }
           }
@@ -1108,7 +1159,8 @@ Item {
       // ------------------------------------------------ rodape
       TibiaText {
         visible: raiz.naCapa
-        x: 0; y: raiz.altura - 72; width: raiz.largura
+        // 21/12/2026: sem os comandos rápidos, o aviso fica no rodapé, ao lado do Fechar
+        x: 0; y: raiz.altura - 19; width: raiz.largura - 72
         horizontalAlignment: Text.AlignHCenter
         text: raiz.aviso.length > 0 ? raiz.aviso : (raiz.carregando.length > 0 ? "Carregando..." : "")
         color: raiz.laranja
