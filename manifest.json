@@ -1,6 +1,6 @@
 {
-    "version":  "15.30.58",
-    "generated":  "2026-12-22T19:26:05-03:00",
+    "version":  "15.30.59",
+    "generated":  "2026-12-23T21:55:22-03:00",
     "count":  11276,
     "files":  [
                   {
@@ -60,7 +60,7 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "326d8af6d12519757f94c97d6d38efb009740d8dcc2b35b19187e24d4c2bc033",
+                      "sha256":  "1457757082d036d86bac420b670a13760487def334817755fd01086eeb88b454",
                       "size":  1529309
                   },
                   {
@@ -15879,6 +15879,11 @@
                       "size":  8520
                   },
                   {
+                      "path":  "assets/sprites-4c8dd8cc1933db4e156fda01a0d45c4893775f5a0caf541458ca58be46eb5b28.bmp.lzma",
+                      "sha256":  "9757d8e3c26138b584e8305d6b8a4b5dd5030d3377e6536ef63f55e1a6d00a3d",
+                      "size":  49766
+                  },
+                  {
                       "path":  "assets/sprites-4c9e9955c6e029fe1015cddbb79bc48b3c9ac2cbd762de62aef123102b35484e.bmp.lzma",
                       "sha256":  "4c9e9955c6e029fe1015cddbb79bc48b3c9ac2cbd762de62aef123102b35484e",
                       "size":  6989
@@ -31412,11 +31417,6 @@
                       "path":  "assets/sprites-b8ef3fb86542eeae1de7352ed49a19f952d202e53060e69c11832481d6610907.bmp.lzma",
                       "sha256":  "b8ef3fb86542eeae1de7352ed49a19f952d202e53060e69c11832481d6610907",
                       "size":  7325
-                  },
-                  {
-                      "path":  "assets/sprites-b8f888c9e9f9811980dee273220173750608678ccabcee99313251068c3908da.bmp.lzma",
-                      "sha256":  "0e2fa9d943252620ccf57aaf45db0bf701a23ea750ae95531ace20a834de2ffc",
-                      "size":  49959
                   },
                   {
                       "path":  "assets/sprites-b8fe0023075be570a98b0965e510727cc5cfc4012bb6e97f1f05f0f5ec103d41.bmp.lzma",
