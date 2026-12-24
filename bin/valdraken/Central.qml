@@ -53,6 +53,7 @@ Item {
     { id: "reset", n: "Reset", d: "Requisitos do próximo reset e resetar", cat: 0, cmd: "!reset", limpo: "reset" },
     { id: "bonus", n: "Bônus", d: "Bônus ativo e bônus das coleções", cat: 0, mod: "bonus" },
     { id: "resso", n: "Ressonância", d: "Aprimorar a spell despertada", cat: 0, mod: "resso" },
+    { id: "covenant", n: "Covenant", d: "Trocar o nível do Valkir Covenant", cat: 0, mod: "covenant" },
     { id: "prefs", n: "Preferências", d: "Auto Loot, Auto Bank e outras opções", cat: 0, pg: "prefs" },
     { id: "bot", n: "Bot", d: "O assistente do client OTC", cat: 0, so: "otc" },
     { id: "forja", n: "Forja", d: "Craft, Legendary Tier e Imbue", cat: 1, mod: "craft" },
@@ -1184,7 +1185,7 @@ Item {
     [{ k: "craft", cap: "Forja - Craft do Personagem", n: "Craft" }, { k: "legendary", cap: "Legendary Tier", n: "Legendary Tier" },
      { k: "imbue", cap: "Pergaminhos de Imbuement", n: "Imbue" }]
   ]
-  readonly property var sozinhas: [{ k: "resso", cap: "Ressonância" }, { k: "reset", cap: "Reset de Personagem" }, { k: "raids", cap: "Raids" }, { k: "mare", cap: "Maré Infernal" }]
+  readonly property var sozinhas: [{ k: "resso", cap: "Ressonância" }, { k: "reset", cap: "Reset de Personagem" }, { k: "raids", cap: "Raids" }, { k: "mare", cap: "Maré Infernal" }, { k: "covenant", cap: "Covenant" }]
   property var decoradas: []
 
   function alvoDe(cap) {

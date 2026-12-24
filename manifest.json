@@ -1,7 +1,7 @@
 {
     "version":  "15.30.59",
-    "generated":  "2026-12-23T21:55:22-03:00",
-    "count":  11276,
+    "generated":  "2026-12-24T08:59:05-03:00",
+    "count":  11283,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -50819,8 +50819,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Central.qml",
-                      "sha256":  "9c94ef4edfbff59d4ae9e8fcd82d81ce49bd8b00fbfeaac80ba90596ad1712ed",
-                      "size":  67787
+                      "sha256":  "eda9201d5c00f24f30e89af7d9ada3f17347f234fe1a1774d53dca08781cc664",
+                      "size":  67928
                   },
                   {
                       "path":  "bin/valdraken/central/agenda.png",
@@ -50886,6 +50886,11 @@
                       "path":  "bin/valdraken/central/commands.png",
                       "sha256":  "f47979b860f3a23dedced309758aeb473636d7d78365c7de0f403e78bc35352a",
                       "size":  1166
+                  },
+                  {
+                      "path":  "bin/valdraken/central/covenant.png",
+                      "sha256":  "26433c03c68729c1a07771b49e3600f7c420d3d1e307094068144cffc30a51e2",
+                      "size":  1720
                   },
                   {
                       "path":  "bin/valdraken/central/desafios.png",
@@ -51101,6 +51106,36 @@
                       "path":  "bin/valdraken/central/vazio.png",
                       "sha256":  "f0e133122eb2a11d4f211ceb15192b0755522b8590e256d5f961144170451964",
                       "size":  1073
+                  },
+                  {
+                      "path":  "bin/valdraken/Covenant.qml",
+                      "sha256":  "79d97d1da378ff96833ce9b25f838b0a337b841e396b4cf5d42adee65c30c88f",
+                      "size":  16197
+                  },
+                  {
+                      "path":  "bin/valdraken/covenant/button-grey-down.png",
+                      "sha256":  "e08cb650fa8dcdf64570d896592dff321b0f440243ab798043d0007672e990ff",
+                      "size":  5883
+                  },
+                  {
+                      "path":  "bin/valdraken/covenant/button-grey-up.png",
+                      "sha256":  "0e2b0f8d9f855e85f425691f89fe6bd0318a425ccccbc5dabed2604c609c944e",
+                      "size":  6100
+                  },
+                  {
+                      "path":  "bin/valdraken/covenant/frame.png",
+                      "sha256":  "0c878add747aa4a2599878324262321ed14231a43e4510f39a5c91aa35c3d5a6",
+                      "size":  15255
+                  },
+                  {
+                      "path":  "bin/valdraken/covenant/frame-dark.png",
+                      "sha256":  "51c0869e31b10f790d6cff57c2497cc97b97e8922b7f51eb3eba971dc9e8ecc2",
+                      "size":  6984
+                  },
+                  {
+                      "path":  "bin/valdraken/covenant/header.png",
+                      "sha256":  "14d724a3414ccc891b6887f8817bf21c60469176278a658d143867f83e49987a",
+                      "size":  2880
                   },
                   {
                       "path":  "bin/valdraken/Craft.qml",
@@ -51329,8 +51364,8 @@
                   },
                   {
                       "path":  "bin/valdraken/PovTimer.qml",
-                      "sha256":  "a08dafa13dfd970fcf304dc68ce64b788c0d7e945746167126f7be1c2c970acf",
-                      "size":  9432
+                      "sha256":  "61e562a6832f42684b470520f14ee9b489bb8183fd1fd8aa4aa4cf39552cf72b",
+                      "size":  9645
                   },
                   {
                       "path":  "bin/valdraken/Raids.qml",

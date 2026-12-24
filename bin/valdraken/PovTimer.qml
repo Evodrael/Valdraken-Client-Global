@@ -230,6 +230,12 @@ Item {
     source: Qt.resolvedUrl("Mare.qml")
   }
 
+  // 24/12/2026 (test server): Valkir Covenant em janela; esconde a ModalWindow "Monster Upgrade" da Golden Coin
+  Loader {
+    id: ldCovenant
+    source: Qt.resolvedUrl("Covenant.qml")
+  }
+
   // 20/12/2026 (test server): alerta de sem bless; esconde a ModalWindow "Sem blessings" e mostra a janela com o triangulo
   Loader {
     source: Qt.resolvedUrl("BlessAlerta.qml")
@@ -238,6 +244,6 @@ Item {
   // 10/12/2026 (test server): Central Valdraken (V + 6 favoritos no painel de combate; paginas e abas Bonus / Forja)
   Loader {
     source: Qt.resolvedUrl("Central.qml")
-    onLoaded: item.mods = { bonus: ldBonus, mybonus: ldMyBonus, resso: ldResso, craft: ldCraft, legendary: ldLegendary, imbue: ldImbue, raids: ldRaids, reset: ldReset, tasks: ldTasks, mare: ldMare }
+    onLoaded: item.mods = { bonus: ldBonus, mybonus: ldMyBonus, resso: ldResso, craft: ldCraft, legendary: ldLegendary, imbue: ldImbue, raids: ldRaids, reset: ldReset, tasks: ldTasks, mare: ldMare, covenant: ldCovenant }
   }
 }
