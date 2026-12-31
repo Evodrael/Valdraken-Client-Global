@@ -1,7 +1,7 @@
 {
-    "version":  "15.30.63",
-    "generated":  "2026-12-30T14:25:16+00:00",
-    "count":  11345,
+    "version":  "15.30.64",
+    "generated":  "2026-12-31T18:43:27+00:00",
+    "count":  11351,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -49,9 +49,9 @@
                       "size":  64
                   },
                   {
-                      "path":  "assets/appearances-89dd419685bffd54abb0a421209dd2b927659ad45a61eb01b2b5998505d38df7.dat",
-                      "sha256":  "89dd419685bffd54abb0a421209dd2b927659ad45a61eb01b2b5998505d38df7",
-                      "size":  6030537
+                      "path":  "assets/appearances-f82542b8193ad72754753bd5a306fe6e5f1929a1e4b8c6f4e4e949deae0206d5.dat",
+                      "sha256":  "f82542b8193ad72754753bd5a306fe6e5f1929a1e4b8c6f4e4e949deae0206d5",
+                      "size":  6049481
                   },
                   {
                       "path":  "assets/backdrop_map-480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4.jpg",
@@ -60,8 +60,8 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "147939a5b944549f1687f2c34c439c4e9ac31a6e43a9d1600342c25161ae7d4c",
-                      "size":  1542949
+                      "sha256":  "f49316ad2c9ae80eed6366f56ec62fa039744e3ea3903d36fa34e86558a93522",
+                      "size":  1544269
                   },
                   {
                       "path":  "assets/map-9659e863947ccbb026784b5f617c21ed97ab2e1493f7333c74f222f7c115b14c.dat",
@@ -36192,6 +36192,36 @@
                       "path":  "assets/sprites-d656db403e768009060b5f328dfe2ff665683e203d064d355ab3bc7e716ce6be.bmp.lzma",
                       "sha256":  "eb4278834257f21e104f7aa518c282038006422bacf2f51ba82a6c7d4625dc98",
                       "size":  32013
+                  },
+                  {
+                      "path":  "assets/sprites-176fc1df19b965e18a232142d1c1c0c8eb4b92bd13b632f30fe8fdd1431fce87.bmp.lzma",
+                      "sha256":  "4ea52b32b0d57d4d46ead664c8d86cc76a5510616b24f9df251dd6d61c25f273",
+                      "size":  4631
+                  },
+                  {
+                      "path":  "assets/sprites-9651bb17ed23c54f21ca856adef20f643e15a8353ca33ac2b88806b2a12c61bc.bmp.lzma",
+                      "sha256":  "f5fa64bd0be9c03156b8ee460c2f561f7594f3473df03e5b02a9164b9c75b6cb",
+                      "size":  12395
+                  },
+                  {
+                      "path":  "assets/sprites-43817ae753fbb317ee22b462fabef3b312a494130ff37e1658de3a124ad874da.bmp.lzma",
+                      "sha256":  "b528f0f059386f07ceb9a5ed619dd44ba501651f205961daa89c6de77ff4289d",
+                      "size":  18941
+                  },
+                  {
+                      "path":  "assets/sprites-76c3026a143e23ecb79e5bbea32b7d329868675457f7371a48b01677ed9eae0f.bmp.lzma",
+                      "sha256":  "bf9d10a6e021c134a4cb1690fb14076b773982c99c6295a0a7aea92b37af9fe8",
+                      "size":  15223
+                  },
+                  {
+                      "path":  "assets/sprites-9306f8e32ed54271b552b151df5b74bfc58a806f80125434bbce3b4d2c064341.bmp.lzma",
+                      "sha256":  "3605295cdce0188b64a2e36f5319e475e6160e055f6fe85facfdcbe932300ffb",
+                      "size":  15739
+                  },
+                  {
+                      "path":  "assets/sprites-5b4c39973ecb3678b372fc80fdb49a4621baee6ff6fd75deb25226e8f545d288.bmp.lzma",
+                      "sha256":  "57f860cc533cb06be0b65c474ade38693253f038cb6f6400ddc67f8a3b0bbaf6",
+                      "size":  14521
                   },
                   {
                       "path":  "assets/sprites-d3aaf2fbde9a69eeb88fa57ecc06a8716a16f4f4d37630d9f1658acc3c702abe.bmp.lzma",
