@@ -1,6 +1,6 @@
 {
     "version":  "15.30.65",
-    "generated":  "2026-12-31T20:48:57+00:00",
+    "generated":  "2026-12-31T21:42:00+00:00",
     "count":  11420,
     "files":  [
                   {
@@ -60,7 +60,7 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "4709c34e94fdceae0fc913deaba57be0b2b38048ca160d360cc9eadae0e015b0",
+                      "sha256":  "fff77781a91557cca45ca26c56f890a475df76dad24142a542e989ef9930382a",
                       "size":  1559449
                   },
                   {
@@ -1099,9 +1099,9 @@
                       "size":  7123
                   },
                   {
-                      "path":  "assets/proficiencies-52470fddd6b6e1ef0b53592bd4e9302b8642375313ddd4fd6e718dd0b9d7d169.json",
-                      "sha256":  "52470fddd6b6e1ef0b53592bd4e9302b8642375313ddd4fd6e718dd0b9d7d169",
-                      "size":  205135
+                      "path":  "assets/proficiencies-3d13bc1d47d7802ac1f79e07ee75e91800c9f3556918fa1c5faea3ef9633fe45.json",
+                      "sha256":  "3d13bc1d47d7802ac1f79e07ee75e91800c9f3556918fa1c5faea3ef9633fe45",
+                      "size":  205133
                   },
                   {
                       "path":  "assets/proficiencies-6ea91060dade21381fc26aca7ac7f9fc9af952c781d5b48a9c05c7c56d417dfe.json",
