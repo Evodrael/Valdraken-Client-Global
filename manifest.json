@@ -1,7 +1,7 @@
 {
     "version":  "15.30.65",
-    "generated":  "2026-12-31T21:42:00+00:00",
-    "count":  11420,
+    "generated":  "2026-12-31T22:00:07+00:00",
+    "count":  11424,
     "files":  [
                   {
                       "path":  "3rdpartylicences/apache-v2.txt",
@@ -40,18 +40,18 @@
                   },
                   {
                       "path":  "assets.json",
-                      "sha256":  "51dcd1d0423194b5eea83d69ca993403ed5a8ecd8609d2168fbc480043b4d618",
-                      "size":  2351807
+                      "sha256":  "67c5147cea5c4b1d51542eb2582e9523caae0f6856817cb1d7d8c0db480b05d9",
+                      "size":  2351809
                   },
                   {
                       "path":  "assets.json.sha256",
-                      "sha256":  "7d9009c54d5ea3948f1ec0756a2da882ea0464ff40d0d1e882489679285ac68e",
+                      "sha256":  "a884b8dcaec6fc2f8ad19163d72f29bec29f9086978991dba989815ccfd1a7ed",
                       "size":  64
                   },
                   {
-                      "path":  "assets/appearances-6a2d0a815e0f0e530d43a7796ff15b2015d905e56fdc1cebe0e67e083d755c78.dat",
-                      "sha256":  "6a2d0a815e0f0e530d43a7796ff15b2015d905e56fdc1cebe0e67e083d755c78",
-                      "size":  6436353
+                      "path":  "assets/appearances-848f09fdbfe1995f4253c2766701ea44394a48b97db70406f079adf7934dbf8a.dat",
+                      "sha256":  "848f09fdbfe1995f4253c2766701ea44394a48b97db70406f079adf7934dbf8a",
+                      "size":  6437963
                   },
                   {
                       "path":  "assets/backdrop_map-480600eacfef6da1044c029bdfdf0198f9766e2c1dddf41decd0ca778ac267c4.jpg",
@@ -60,8 +60,8 @@
                   },
                   {
                       "path":  "assets/catalog-content.json",
-                      "sha256":  "fff77781a91557cca45ca26c56f890a475df76dad24142a542e989ef9930382a",
-                      "size":  1559449
+                      "sha256":  "ca59858086c7ed66ac9254a8b59d720ed28f8dd6ff585ffa334440ecea736d57",
+                      "size":  1560329
                   },
                   {
                       "path":  "assets/map-9659e863947ccbb026784b5f617c21ed97ab2e1493f7333c74f222f7c115b14c.dat",
@@ -36194,6 +36194,26 @@
                       "size":  32013
                   },
                   {
+                      "path":  "assets/sprites-e5754bf7c7cdb563aaf7659f5c6abb6a944782ad5bedd1785093552869118f7e.bmp.lzma",
+                      "sha256":  "4138748712d50ded452f448c9c10f770be7dddfa9bd429b417a5a368877d2204",
+                      "size":  838
+                  },
+                  {
+                      "path":  "assets/sprites-62c1e7492850d2f50f35623c15d248dc9806dd0a66b02d7b214e4c574e88a5ea.bmp.lzma",
+                      "sha256":  "ce0de78265ab9cbb785b8d855c95e252485c5f573b4c62ee2c873b0f3354f9a9",
+                      "size":  6331
+                  },
+                  {
+                      "path":  "assets/sprites-036ac3bda448777fe046da1aaf2c97cf71fb79e7d77585ac9cb0b11f3ce4422e.bmp.lzma",
+                      "sha256":  "c0cc03b09ec9882030e1a763820c9a608d8904cd1f8685fc0bdd5a0a04ead90d",
+                      "size":  6602
+                  },
+                  {
+                      "path":  "assets/sprites-2b8d1b7b2c84e4271325d3732622503cac79cb07701f8b5e20aadf1331507748.bmp.lzma",
+                      "sha256":  "a5fef8bc72bd643bf712047a2ac6f6f60fc7aeb352f36860460bbf08ea527cc8",
+                      "size":  3636
+                  },
+                  {
                       "path":  "assets/sprites-d9c1e06f65d85806fc8c2f60e322e69b458dc538a146a0a906f287f986416d38.bmp.lzma",
                       "sha256":  "463cc85c113f3f5331556dd6ccf57ad660dbe664d7d53366db997218c81dd7dc",
                       "size":  1240
@@ -51504,8 +51524,8 @@
                   },
                   {
                       "path":  "bin/valdraken/Central.qml",
-                      "sha256":  "eda9201d5c00f24f30e89af7d9ada3f17347f234fe1a1774d53dca08781cc664",
-                      "size":  67928
+                      "sha256":  "d1ad7e2e1fb0f46c6da6ab69d0d4534b0bbf341352e0c1adb356bb61b94143b7",
+                      "size":  68007
                   },
                   {
                       "path":  "bin/valdraken/central/agenda.png",

@@ -647,7 +647,7 @@ Item {
                 required property var modelData
                 width: parent ? parent.width : 0; height: 22
                 texto: modelData.n
-                onClicado: raiz.comando(modelData.c)
+                onClicado: { raiz.aberto = false; raiz.comando(modelData.c); } // 30/12: a janela nativa abria por baixo da Central
               }
             }
           }

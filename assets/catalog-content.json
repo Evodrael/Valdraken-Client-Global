@@ -1,7 +1,7 @@
 [
 {
   "type":"appearances",
-  "file":"appearances-6a2d0a815e0f0e530d43a7796ff15b2015d905e56fdc1cebe0e67e083d755c78.dat"
+  "file":"appearances-848f09fdbfe1995f4253c2766701ea44394a48b97db70406f079adf7934dbf8a.dat"
 }, 
 {
   "type":"staticdata",
@@ -61046,6 +61046,38 @@
     "spritetype": 0,
     "firstspriteid": 431751,
     "lastspriteid": 431759,
+    "area": 0
+  },
+  {
+    "type": "sprite",
+    "file": "sprites-2b8d1b7b2c84e4271325d3732622503cac79cb07701f8b5e20aadf1331507748.bmp.lzma",
+    "spritetype": 0,
+    "firstspriteid": 431760,
+    "lastspriteid": 431816,
+    "area": 0
+  },
+  {
+    "type": "sprite",
+    "file": "sprites-036ac3bda448777fe046da1aaf2c97cf71fb79e7d77585ac9cb0b11f3ce4422e.bmp.lzma",
+    "spritetype": 3,
+    "firstspriteid": 431817,
+    "lastspriteid": 431852,
+    "area": 0
+  },
+  {
+    "type": "sprite",
+    "file": "sprites-62c1e7492850d2f50f35623c15d248dc9806dd0a66b02d7b214e4c574e88a5ea.bmp.lzma",
+    "spritetype": 3,
+    "firstspriteid": 431853,
+    "lastspriteid": 431888,
+    "area": 0
+  },
+  {
+    "type": "sprite",
+    "file": "sprites-e5754bf7c7cdb563aaf7659f5c6abb6a944782ad5bedd1785093552869118f7e.bmp.lzma",
+    "spritetype": 3,
+    "firstspriteid": 431889,
+    "lastspriteid": 431893,
     "area": 0
   }
 ]
